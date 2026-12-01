@@ -4,6 +4,16 @@ const chances = {"muito-facil":10,"facil":6,"normal":3,"dificil":2,"muito-difici
 const names = {"muito-facil":"Muito Fácil","facil":"Fácil","normal":"Normal","dificil":"Difícil","muito-dificil":"Impossível"};
 let level = "normal", game = null, socket = null, roomCode = null, player = "Jogador", onlineMode = false;
 
+const audioSettings={music:true,sfx:true,volume:.35};let audioContext=null,musicTimer=null,musicStep=0;
+const melody=[392,440,523,587,523,440,392,330,349,392,440,523,440,392,349,330];
+function audioReady(){if(!audioContext){const C=window.AudioContext||window.webkitAudioContext;if(C)audioContext=new C()}if(audioContext&&audioContext.state==="suspended")audioContext.resume()}
+function tone(freq,duration,type,volume,delay){if(!audioContext)return;const t=audioContext.currentTime+(delay||0),o=audioContext.createOscillator(),g=audioContext.createGain();o.type=type||"sine";o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume*audioSettings.volume),t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioContext.destination);o.start(t);o.stop(t+duration+.03)}
+function startMusic(){audioReady();if(!audioContext||!audioSettings.music||musicTimer)return;function play(){if(!audioSettings.music)return;const n=melody[musicStep++%melody.length];tone(n,.34,"triangle",.10,0);if(musicStep%4===0)tone(n/2,.52,"sine",.045,0);musicTimer=setTimeout(function(){musicTimer=null;play()},390)}play()}
+function stopMusic(){if(musicTimer)clearTimeout(musicTimer);musicTimer=null}
+function sound(kind){if(!audioSettings.sfx)return;audioReady();if(kind==="guess")tone(660,.09,"sine",.10,0);if(kind==="low"){tone(390,.12,"triangle",.12,0);tone(330,.18,"triangle",.10,.12)}if(kind==="high"){tone(520,.12,"triangle",.12,0);tone(410,.18,"triangle",.10,.12)}if(kind==="danger"){tone(180,.25,"sawtooth",.12,0);tone(150,.28,"sawtooth",.10,.28)}if(kind==="win"){[523,659,784,1046].forEach((n,i)=>tone(n,.35,"triangle",.14,i*.13))}if(kind==="lose"){[330,262,196].forEach((n,i)=>tone(n,.42,"sine",.12,i*.2))}}
+function syncSettings(){$("#musicToggle").checked=audioSettings.music;$("#sfxToggle").checked=audioSettings.sfx;$("#volumeControl").value=Math.round(audioSettings.volume*100);$("#volumeValue").textContent=Math.round(audioSettings.volume*100)+"%"}
+
+
 function screen(id) {
   screens.forEach((name) => $("#"+name).classList.toggle("active", name === id));
   window.scrollTo({top:0, behavior:"smooth"});
@@ -24,7 +34,7 @@ function setCarProgress(remaining, total) {
 function resetTrack(total) {
   $("#trackCar").style.left = "8%"; $("#trackCar").classList.remove("danger");
   $("#trackCapy").classList.remove("rescued");
-  $("#trackCapy").textContent = "🦫";
+  $("#trackCapy").classList.remove("saved");
   setCarProgress(total, total);
 }
 function addHistory(guess, hint, correct=false) {
@@ -34,13 +44,13 @@ function addHistory(guess, hint, correct=false) {
   $("#guessHistory").prepend(item);
 }
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => screen(b.dataset.back));
-$("#playLocal").onclick = () => { onlineMode=false; screen("difficulty"); };
-$("#openOnline").onclick = () => { screen("online"); connect(); };
+$("#playLocal").onclick = () => { startMusic(); onlineMode=false; screen("difficulty"); };
+$("#openOnline").onclick = () => { startMusic(); screen("online"); connect(); };
 document.querySelectorAll(".level").forEach(b => b.onclick = () => {
   level = b.dataset.level;
   document.querySelectorAll(".level").forEach(x => x.classList.toggle("selected", x === b));
 });
-$("#startGame").onclick = startLocal;
+$("#startGame").onclick = () => { startMusic(); startLocal(); };
 $("#guessForm").addEventListener("submit", (event) => { event.preventDefault(); submitGuess(); });
 $("#again").onclick = () => { onlineMode=false; screen("difficulty"); };
 $("#toHome").onclick = () => { onlineMode=false; screen("home"); };
@@ -78,12 +88,12 @@ function submitGuess() {
     $("#guessInput").value = "";
     return;
   }
-  game.used.add(value); game.attempts++;
+  game.used.add(value); game.attempts++; sound("guess");
   if (value === game.target) {
     addHistory(value, "", true); endGame(true); return;
   }
   game.remaining--;
-  const hint = value > game.target ? "alto" : "baixo";
+  const hint = value > game.target ? "alto" : "baixo"; sound(hint === "alto" ? "high" : "low");
   addHistory(value, hint);
   $("#remaining").textContent = game.remaining;
   $("#attemptLabel").textContent = game.attempts + " palpite(s)";
@@ -91,13 +101,14 @@ function submitGuess() {
   $("#hintBox").innerHTML = hint === "alto" ? "⬇️ <span>O número secreto é <b>MENOR</b>. Tente um valor mais baixo!</span>" : "⬆️ <span>O número secreto é <b>MAIOR</b>. Tente um valor mais alto!</span>";
   setMessage(hint === "alto" ? "Passou do número! Pense em um valor menor." : "Ainda não chegou! Tente um valor maior.", "warning");
   $("#guessInput").value = ""; $("#guessInput").focus();
+  if (game.remaining <= 1) sound("danger");
   if (game.remaining <= 0) endGame(false);
 }
 async function endGame(won) {
   if (!game || game.done) return;
   game.done = true; $("#guessInput").disabled = true; $("#guessButton").disabled = true;
-  if (won) { $("#trackCapy").classList.add("rescued"); $("#trackCapy").textContent = "🦫💚"; }
-  else { $("#trackCar").style.left = "89%"; $("#raceTrack").classList.add("danger"); }
+  if (won) { $("#trackCapy").classList.add("rescued","saved"); sound("win"); $("#raceTrack").classList.add("celebrate"); }
+  else { $("#trackCar").style.left = "89%"; $("#raceTrack").classList.add("danger"); sound("lose"); }
   $("#resultEmoji").textContent = won ? "🎉" : "🥺";
   $("#resultTitle").textContent = won ? "Você salvou a capivarinha!" : "O carro chegou primeiro!";
   $("#resultText").textContent = won ? "Mandou bem! Seu raciocínio salvou a pequena capivara." : "Suas chances acabaram. O número secreto era " + game.target + ". Na próxima, tente usar as dicas!";
@@ -166,8 +177,8 @@ function handleOnlineGuess(data) {
   } else {
     game.done = true; $("#guessInput").disabled = true; $("#guessButton").disabled = true;
     const won = data.result === "vitória";
-    $("#trackCar").style.left = won ? "8%" : "89%";
-    if (won) $("#trackCapy").classList.add("rescued");
+    $("#trackCar").style.left = won ? "8%" : "89%"; if(won){sound("win");$("#raceTrack").classList.add("celebrate")}else sound("lose");
+    if (won) $("#trackCapy").classList.add("rescued","saved");
     $("#resultEmoji").textContent = won ? "🎉" : "🥺";
     $("#resultTitle").textContent = won ? "Vocês salvaram a capivarinha!" : "O carro chegou primeiro!";
     $("#resultText").textContent = won ? data.by+" acertou o número "+data.guess+". Trabalho em equipe!" : "As chances acabaram. O número secreto era "+data.target+".";
@@ -186,3 +197,5 @@ $("#joinRoom").onclick = () => {
 };
 $("#roomCode").addEventListener("input", event => event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5));
 loadRecords();
+
+$("#settingsOpen").onclick=()=>{$("#settingsBackdrop").classList.remove("hidden");syncSettings()};$("#settingsClose").onclick=()=>$("#settingsBackdrop").classList.add("hidden");$("#settingsBackdrop").addEventListener("click",e=>{if(e.target.id==="settingsBackdrop")$("#settingsBackdrop").classList.add("hidden")});$("#musicToggle").addEventListener("change",e=>{audioSettings.music=e.target.checked;if(audioSettings.music)startMusic();else stopMusic()});$("#sfxToggle").addEventListener("change",e=>{audioSettings.sfx=e.target.checked;if(audioSettings.sfx)sound("guess")});$("#volumeControl").addEventListener("input",e=>{audioSettings.volume=Number(e.target.value)/100;$("#volumeValue").textContent=e.target.value+"%"});syncSettings();
