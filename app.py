@@ -262,6 +262,8 @@ def update_player_state():
                 coins += amount
                 xp += points
                 achievements.append(marker)
+                if "first_win" not in achievements:
+                    achievements.append("first_win")
         elif action == "buy":
             item_id = data.get("item")
             item = ITEMS.get(item_id)
