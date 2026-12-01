@@ -127,6 +127,7 @@ def enter_room(data):
     room["status"] = "playing"
     join_room(code)
     emit("room_joined", room_view(room))
+    emit("game_start", room_view(room), to=code)
     emit("room_update", room_view(room), to=code)
 
 @socketio.on("room_guess")
