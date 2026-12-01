@@ -6,15 +6,16 @@ import string
 from pathlib import Path
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "capivarinha-local-dev"
+app.config["SECRET_KEY"] = "capivarinha-game-local"
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
 DB_PATH = Path(__file__).with_name("capivarinha.db")
 
+# O nível Normal preserva as três chances do jogo original.
 DIFFICULTIES = {
-    "muito-facil": {"label": "Muito Fácil", "chances": 30},
-    "facil": {"label": "Fácil", "chances": 12},
-    "normal": {"label": "Normal", "chances": 5},
-    "dificil": {"label": "Difícil", "chances": 3},
+    "muito-facil": {"label": "Muito Fácil", "chances": 10},
+    "facil": {"label": "Fácil", "chances": 7},
+    "normal": {"label": "Normal", "chances": 3},
+    "dificil": {"label": "Difícil", "chances": 2},
     "muito-dificil": {"label": "Muito Difícil", "chances": 1},
 }
 rooms = {}
@@ -50,13 +51,12 @@ def get_records():
 @app.post("/api/records")
 def add_record():
     data = request.get_json(silent=True) or {}
-    difficulty = data.get("difficulty")
-    result = data.get("result")
+    difficulty, result = data.get("difficulty"), data.get("result")
     if difficulty not in DIFFICULTIES or result not in ("vitória", "derrota"):
         return jsonify(error="Dados inválidos."), 400
     player = str(data.get("player") or "Capivara")[:20]
     try:
-        attempts = max(0, min(30, int(data.get("attempts", 0))))
+        attempts = max(0, min(10, int(data.get("attempts", 0))))
     except (TypeError, ValueError):
         return jsonify(error="Tentativas inválidas."), 400
     with connection() as con:
@@ -66,6 +66,9 @@ def add_record():
         )
     return jsonify(ok=True)
 
+def new_code():
+    return "".join(random.choices(string.ascii_uppercase + string.digits, k=5))
+
 def room_view(room):
     return {
         "code": room["code"],
@@ -73,10 +76,10 @@ def room_view(room):
         "players": list(room["players"].values()),
         "status": room["status"],
         "remaining": room["remaining"],
+        "attempts": room["attempts"],
+        "last_hint": room.get("last_hint", ""),
+        "turn": room.get("turn", 0),
     }
-
-def new_code():
-    return "".join(random.choices(string.ascii_uppercase + string.digits, k=5))
 
 @socketio.on("create_room")
 def create_room(data):
@@ -88,12 +91,19 @@ def create_room(data):
     code = new_code()
     while code in rooms:
         code = new_code()
-    name = str(data.get("name") or "Capivara")[:20]
+    name = str(data.get("name") or "Jogador 1")[:20]
     room = {
-        "code": code, "difficulty": difficulty,
-        "players": {request.sid: name}, "status": "waiting",
+        "code": code,
+        "difficulty": difficulty,
+        "players": {request.sid: name},
+        "status": "waiting",
         "remaining": DIFFICULTIES[difficulty]["chances"],
-        "target": random.randrange(25), "attempts": 0, "used": set()
+        "target": random.randint(1, 100),
+        "attempts": 0,
+        "used": set(),
+        "last_hint": "",
+        "turn": 0,
+        "recorded": False,
     }
     rooms[code] = room
     join_room(code)
@@ -105,7 +115,7 @@ def enter_room(data):
     code = str(data.get("code") or "").upper().strip()
     room = rooms.get(code)
     if not room:
-        emit("room_error", {"message": "Sala não encontrada."})
+        emit("room_error", {"message": "Sala não encontrada. Confira o código."})
         return
     if len(room["players"]) >= 2:
         emit("room_error", {"message": "A sala já está cheia."})
@@ -113,7 +123,7 @@ def enter_room(data):
     if room["status"] != "waiting":
         emit("room_error", {"message": "A partida já começou ou terminou."})
         return
-    room["players"][request.sid] = str(data.get("name") or "Visitante")[:20]
+    room["players"][request.sid] = str(data.get("name") or "Jogador 2")[:20]
     room["status"] = "playing"
     join_room(code)
     emit("room_joined", room_view(room))
@@ -128,26 +138,34 @@ def room_guess(data):
         emit("room_error", {"message": "A partida não está disponível."})
         return
     try:
-        cell = int(data.get("cell"))
+        value = int(data.get("value"))
     except (TypeError, ValueError):
+        emit("room_error", {"message": "Digite um número válido."})
         return
-    if not 0 <= cell < 25 or cell in room["used"]:
+    if not 1 <= value <= 100:
+        emit("room_error", {"message": "O número precisa estar entre 1 e 100."})
         return
-    room["used"].add(cell)
+    if value in room["used"]:
+        emit("room_error", {"message": "Esse número já foi tentado."})
+        return
+    room["used"].add(value)
     room["attempts"] += 1
     room["remaining"] -= 1
-    if cell == room["target"]:
-        room["status"] = "won"
-        result = "vitória"
+    if value == room["target"]:
+        room["status"], result, hint = "won", "vitória", "acertou"
     elif room["remaining"] <= 0:
-        room["status"] = "lost"
-        result = "derrota"
+        room["status"], result, hint = "lost", "derrota", "acabaram"
     else:
-        result = "continue"
+        hint = "menor" if value > room["target"] else "maior"
+        room["last_hint"], result = hint, "continue"
     emit("room_guess_result", {
-        "result": result, "cell": cell, "remaining": room["remaining"],
+        "result": result,
+        "value": value,
+        "hint": hint,
+        "remaining": room["remaining"],
         "attempts": room["attempts"],
-        "target": room["target"] if room["status"] in ("won", "lost") else None
+        "target": room["target"] if room["status"] in ("won", "lost") else None,
+        "player": room["players"].get(request.sid, "Jogador"),
     }, to=code)
     emit("room_update", room_view(room), to=code)
 
@@ -159,6 +177,8 @@ def disconnect():
             if not room["players"]:
                 rooms.pop(code, None)
             else:
+                if room["status"] == "waiting":
+                    room["status"] = "waiting"
                 emit("room_update", room_view(room), to=code)
             break
 
