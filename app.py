@@ -35,6 +35,18 @@ def init_db():
             attempts INTEGER NOT NULL,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )""")
+        con.execute("""CREATE TABLE IF NOT EXISTS player_state (
+            player_key TEXT PRIMARY KEY,
+            coins INTEGER NOT NULL DEFAULT 0,
+            xp INTEGER NOT NULL DEFAULT 0,
+            level INTEGER NOT NULL DEFAULT 1,
+            chapter INTEGER NOT NULL DEFAULT 1,
+            completed_phases TEXT NOT NULL DEFAULT '[]',
+            inventory TEXT NOT NULL DEFAULT '["default"]',
+            equipped TEXT NOT NULL DEFAULT 'default',
+            achievements TEXT NOT NULL DEFAULT '[]',
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )""")
 
 @app.get("/")
 def home():
@@ -182,6 +194,119 @@ def disconnect():
                     room["status"] = "waiting"
                 emit("room_update", room_view(room), to=code)
             break
+
+
+ITEMS = {
+    "explorer_hat": {"name": "Chapéu de Explorador", "category": "Chapéus", "price": 120, "emoji": "🤠"},
+    "round_glasses": {"name": "Óculos Redondos", "category": "Acessórios", "price": 90, "emoji": "🤓"},
+    "green_scarf": {"name": "Cachecol Verde", "category": "Acessórios", "price": 150, "emoji": "🧣"},
+    "adventure_pack": {"name": "Mochila Aventureira", "category": "Acessórios", "price": 220, "emoji": "🎒"},
+    "golden_crown": {"name": "Coroa Dourada", "category": "Visuais", "price": 500, "emoji": "👑"},
+    "leaf_friend": {"name": "Companheiro Folhinha", "category": "Companheiros", "price": 350, "emoji": "🐦"}
+}
+STORY_CHAPTERS = [
+    {"id": 1, "title": "A Floresta Tranquila", "description": "Conheça a Capivarinha e aprenda a salvar o dia.", "phases": 3},
+    {"id": 2, "title": "A Estrada Perigosa", "description": "A estrada está movimentada. Mantenha a calma e pense rápido.", "phases": 3},
+    {"id": 3, "title": "O Rio Misterioso", "description": "Novos caminhos e desafios esperam perto do rio.", "phases": 3},
+    {"id": 4, "title": "A Montanha", "description": "Suba a montanha e enfrente desafios mais difíceis.", "phases": 3},
+    {"id": 5, "title": "O Novo Lar", "description": "A última etapa da jornada da Capivarinha.", "phases": 3}
+]
+
+def valid_player_key(value):
+    value = str(value or "")
+    return value if 8 <= len(value) <= 80 and value.replace("-", "").replace("_", "").isalnum() else None
+
+def read_player_state(con, key):
+    import json
+    row = con.execute("SELECT * FROM player_state WHERE player_key=?", (key,)).fetchone()
+    if not row:
+        con.execute("INSERT INTO player_state(player_key) VALUES(?)", (key,))
+        row = con.execute("SELECT * FROM player_state WHERE player_key=?", (key,)).fetchone()
+    return {
+        "coins": row["coins"], "xp": row["xp"], "level": row["level"],
+        "chapter": row["chapter"], "completed_phases": json.loads(row["completed_phases"]),
+        "inventory": json.loads(row["inventory"]), "equipped": row["equipped"],
+        "achievements": json.loads(row["achievements"])
+    }
+
+@app.get("/api/state")
+def get_player_state():
+    key = valid_player_key(request.args.get("player"))
+    if not key:
+        return jsonify(error="Identificador de jogador inválido."), 400
+    with connection() as con:
+        state = read_player_state(con, key)
+    return jsonify(state, items=ITEMS, chapters=STORY_CHAPTERS)
+
+@app.post("/api/state")
+def update_player_state():
+    import json
+    data = request.get_json(silent=True) or {}
+    key = valid_player_key(data.get("player"))
+    action = data.get("action")
+    if not key:
+        return jsonify(error="Identificador de jogador inválido."), 400
+    with connection() as con:
+        con.execute("BEGIN IMMEDIATE")
+        state = read_player_state(con, key)
+        coins, xp, chapter = state["coins"], state["xp"], state["chapter"]
+        inventory, equipped = state["inventory"], state["equipped"]
+        phases, achievements = state["completed_phases"], state["achievements"]
+        if action == "reward":
+            reward_id = str(data.get("reward_id") or "")[:80]
+            amount, points = data.get("coins", 0), data.get("xp", 0)
+            if not reward_id or not isinstance(amount, int) or not isinstance(points, int) or not 0 <= amount <= 500 or not 0 <= points <= 500:
+                return jsonify(error="Recompensa inválida."), 400
+            marker = "reward:" + reward_id
+            if marker not in achievements:
+                coins += amount
+                xp += points
+                achievements.append(marker)
+        elif action == "buy":
+            item_id = data.get("item")
+            item = ITEMS.get(item_id)
+            if not item:
+                return jsonify(error="Item não encontrado."), 404
+            if item_id in inventory:
+                return jsonify(error="Você já possui este item."), 409
+            if coins < item["price"]:
+                return jsonify(error="Moedas insuficientes."), 400
+            coins -= item["price"]
+            inventory.append(item_id)
+        elif action == "equip":
+            item_id = data.get("item")
+            if item_id != "default" and item_id not in inventory:
+                return jsonify(error="Você ainda não possui este item."), 403
+            equipped = item_id
+        elif action == "phase":
+            try:
+                chapter_id, phase_id = int(data.get("chapter")), int(data.get("phase"))
+            except (TypeError, ValueError):
+                return jsonify(error="Fase inválida."), 400
+            if not 1 <= chapter_id <= len(STORY_CHAPTERS) or not 1 <= phase_id <= STORY_CHAPTERS[chapter_id-1]["phases"]:
+                return jsonify(error="Fase inexistente."), 400
+            if chapter_id > chapter:
+                return jsonify(error="Conclua os capítulos anteriores primeiro."), 403
+            marker = "{}-{}".format(chapter_id, phase_id)
+            if marker not in phases:
+                phases.append(marker)
+                coins += 100
+                xp += 50
+            if all("{}-{}".format(chapter_id, p) in phases for p in range(1, STORY_CHAPTERS[chapter_id-1]["phases"]+1)):
+                if chapter_id == chapter and chapter_id < len(STORY_CHAPTERS):
+                    chapter += 1
+                if chapter_id == len(STORY_CHAPTERS) and "story_complete" not in achievements:
+                    achievements.append("story_complete")
+                    coins += 250
+                    xp += 150
+        else:
+            return jsonify(error="Ação desconhecida."), 400
+        level = 1 + xp // 200
+        con.execute("""UPDATE player_state SET coins=?,xp=?,level=?,chapter=?,completed_phases=?,inventory=?,equipped=?,achievements=?,updated_at=CURRENT_TIMESTAMP WHERE player_key=?""",
+                    (coins, xp, level, chapter, json.dumps(phases), json.dumps(inventory), equipped, json.dumps(achievements), key))
+        state = read_player_state(con, key)
+    return jsonify(state, items=ITEMS, chapters=STORY_CHAPTERS)
+
 
 if __name__ == "__main__":
     init_db()
