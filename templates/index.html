@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b2a"><title>Jogo da Capivarinha 2.0</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><span>🦫</span><b>CAPIVARINHA<small>JOGO 2.0</small></b></a><span class="online-dot">● SERVIDOR LOCAL</span></header>
+<main class="wrap">
+<section id="home" class="screen active">
+<div class="hero"><div><span class="eyebrow">UMA AVENTURA NA NATUREZA</span><h1>Encontre a<br><em>Capivarinha!</em></h1><p>Ela se escondeu entre as moitas. Você consegue encontrá-la antes que suas chances acabem?</p><button class="primary" id="playLocal">JOGAR AGORA →</button> <button class="secondary" id="openOnline">MODO ONLINE</button></div><div class="art"><div class="sun"></div><div class="capy">🦫</div><span class="art-note">A pequena exploradora está esperando!</span></div></div>
+<div class="features"><article>🎯 <b>5 dificuldades</b><small>Do muito fácil ao máximo</small></article><article>🌿 <b>Modo local</b><small>Jogue no seu ritmo</small></article><article>🤝 <b>Multiplayer</b><small>Convide alguém</small></article></div>
+<section class="records"><div class="heading"><div><span class="eyebrow">SEU DESEMPENHO</span><h2>Últimas partidas</h2></div><button class="link" id="refresh">Atualizar ↻</button></div><div id="recordsList" class="record-list">Carregando recordes...</div></section>
+</section>
+<section id="difficulty" class="screen"><button class="back" data-back="home">← Voltar</button><div class="center"><span class="eyebrow">ESCOLHA SEU DESAFIO</span><h1>Qual será o <em>nível?</em></h1><p>Você terá um número limitado de tentativas.</p></div><div class="levels">
+<button class="level" data-level="muito-facil"><span>🌱</span><b>Muito Fácil</b><strong>30</strong><small>chances</small></button>
+<button class="level" data-level="facil"><span>🍀</span><b>Fácil</b><strong>12</strong><small>chances</small></button>
+<button class="level selected" data-level="normal"><span>🌿</span><b>Normal</b><strong>5</strong><small>chances</small></button>
+<button class="level" data-level="dificil"><span>🌳</span><b>Difícil</b><strong>3</strong><small>chances</small></button>
+<button class="level" data-level="muito-dificil"><span>🔥</span><b>Muito Difícil</b><strong>1</strong><small>chance</small></button></div><div class="center"><button class="primary" id="startGame">COMEÇAR PARTIDA →</button></div></section>
+<section id="game" class="screen"><button class="back" data-back="home">← Menu principal</button><div class="game-head"><div><span class="eyebrow" id="modeLabel">MODO LOCAL</span><h1>Onde está a <em>capivara?</em></h1></div><div class="counter"><small>CHANCES</small><strong id="remaining">5</strong></div></div><div class="pills"><span id="difficultyLabel">Normal</span><span id="attemptLabel">0 tentativas</span></div><p id="message" class="message">Toque em uma moita para procurar!</p><div id="board" class="board"></div><div class="game-bottom"><span>🌿 Explore com atenção.</span><button class="secondary" id="giveUp">Desistir</button></div></section>
+<section id="result" class="screen"><div class="result"><div id="resultEmoji" class="result-emoji">🎉</div><span class="eyebrow">FIM DE JOGO</span><h1 id="resultTitle">Você encontrou!</h1><p id="resultText"></p><div class="stats"><div><b id="resultAttempts">0</b><small>TENTATIVAS</small></div><div><b id="resultDifficulty">Normal</b><small>DIFICULDADE</small></div></div><button class="primary full" id="again">JOGAR NOVAMENTE</button><button class="secondary full" id="toHome">VOLTAR AO MENU</button></div></section>
+<section id="online" class="screen"><button class="back" data-back="home">← Voltar</button><div class="center"><span class="eyebrow">JOGUE COM OUTRA PESSOA</span><h1>Modo <em>Online</em></h1><p>Crie uma sala e compartilhe o código.</p></div><div class="online-grid"><article class="online-card"><h2>✨ Criar sala</h2><label>Seu nome</label><input id="hostName" placeholder="Seu nome" maxlength="20"><label>Dificuldade</label><select id="onlineLevel"><option value="muito-facil">Muito Fácil — 30</option><option value="facil">Fácil — 12</option><option value="normal" selected>Normal — 5</option><option value="dificil">Difícil — 3</option><option value="muito-dificil">Muito Difícil — 1</option></select><button class="primary" id="createRoom">CRIAR SALA</button></article><article class="online-card"><h2>🔑 Entrar em sala</h2><label>Seu nome</label><input id="guestName" placeholder="Seu nome" maxlength="20"><label>Código da sala</label><input id="roomCode" class="code" maxlength="5" placeholder="ABCDE"><button class="secondary" id="joinRoom">ENTRAR NA SALA</button></article></div><div id="roomStatus" class="room-status hidden"></div></section>
+</main><footer>JOGO DA CAPIVARINHA 2.0 · FEITO COM 🦫 E PYTHON</footer><div id="toast" class="toast"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>
