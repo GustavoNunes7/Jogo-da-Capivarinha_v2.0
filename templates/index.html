@@ -2,27 +2,51 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#173b2a"><title>Jogo da Capivarinha 2.0</title>
+<meta name="theme-color" content="#17251e"><meta name="description" content="Adivinhe o número e salve a Capivarinha antes que o carro chegue!">
+<title>Salve a Capivarinha — Jogo 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#"><span>🦫</span><b>CAPIVARINHA<small>JOGO 2.0</small></b></a><span class="online-dot">● SERVIDOR LOCAL</span></header>
+<header class="topbar"><a class="brand" href="#" aria-label="Salve a Capivarinha"><span class="brand-mark">🦫</span><span>SALVE A CAPIVARINHA<small>EDIÇÃO 2.0</small></span></a><span class="server-status"><i></i> JOGO ONLINE</span></header>
 <main class="wrap">
 <section id="home" class="screen active">
-<div class="hero"><div><span class="eyebrow">UMA AVENTURA NA NATUREZA</span><h1>Encontre a<br><em>Capivarinha!</em></h1><p>Ela se escondeu entre as moitas. Você consegue encontrá-la antes que suas chances acabem?</p><button class="primary" id="playLocal">JOGAR AGORA →</button> <button class="secondary" id="openOnline">MODO ONLINE</button></div><div class="art"><div class="sun"></div><div class="capy">🦫</div><span class="art-note">A pequena exploradora está esperando!</span></div></div>
-<div class="features"><article>🎯 <b>5 dificuldades</b><small>Do muito fácil ao máximo</small></article><article>🌿 <b>Modo local</b><small>Jogue no seu ritmo</small></article><article>🤝 <b>Multiplayer</b><small>Convide alguém</small></article></div>
-<section class="records"><div class="heading"><div><span class="eyebrow">SEU DESEMPENHO</span><h2>Últimas partidas</h2></div><button class="link" id="refresh">Atualizar ↻</button></div><div id="recordsList" class="record-list">Carregando recordes...</div></section>
+  <div class="hero">
+    <div class="hero-copy"><span class="eyebrow">UM JOGO DE RACIOCÍNIO E AGILIDADE</span><h1>Um palpite pode<br><em>salvar uma vida.</em></h1>
+      <p>A capivarinha está atravessando a estrada! Descubra o número secreto entre <b>1 e 100</b> antes que o carro chegue até ela. Cada erro aproxima o perigo.</p>
+      <div class="hero-actions"><button class="primary" id="playLocal">SALVAR A CAPIVARINHA <span>→</span></button><button class="secondary" id="openOnline">JOGAR COM AMIGO</button></div>
+      <div class="hero-note"><span>🎯</span> Acerte o número. Use as dicas. Não deixe o carro chegar!</div>
+    </div>
+    <div class="hero-scene"><div class="scene-sun"></div><div class="scene-cloud cloud-one"></div><div class="scene-cloud cloud-two"></div><div class="scene-ground"></div><div class="hero-capy">🦫</div><div class="hero-car">🚗</div><div class="scene-caption">ELA CONTA COM VOCÊ!</div></div>
+  </div>
+  <div class="feature-row"><article><span>🔢</span><b>1 a 100</b><small>Descubra o número secreto</small></article><article><span>🚦</span><b>Carro em movimento</b><small>Cada erro aumenta o perigo</small></article><article><span>🤝</span><b>Modo online</b><small>Jogue em turnos com um amigo</small></article></div>
+  <section class="records"><div class="section-heading"><div><span class="eyebrow">PLACAR DE SOBREVIVÊNCIA</span><h2>Partidas recentes</h2></div><button class="text-button" id="refresh">Atualizar ↻</button></div><div id="recordsList" class="record-list">Carregando partidas...</div></section>
 </section>
-<section id="difficulty" class="screen"><button class="back" data-back="home">← Voltar</button><div class="center"><span class="eyebrow">ESCOLHA SEU DESAFIO</span><h1>Qual será o <em>nível?</em></h1><p>Você terá um número limitado de tentativas.</p></div><div class="levels">
-<button class="level" data-level="muito-facil"><span>🌱</span><b>Muito Fácil</b><strong>30</strong><small>chances</small></button>
-<button class="level" data-level="facil"><span>🍀</span><b>Fácil</b><strong>12</strong><small>chances</small></button>
-<button class="level selected" data-level="normal"><span>🌿</span><b>Normal</b><strong>5</strong><small>chances</small></button>
-<button class="level" data-level="dificil"><span>🌳</span><b>Difícil</b><strong>3</strong><small>chances</small></button>
-<button class="level" data-level="muito-dificil"><span>🔥</span><b>Muito Difícil</b><strong>1</strong><small>chance</small></button></div><div class="center"><button class="primary" id="startGame">COMEÇAR PARTIDA →</button></div></section>
-<section id="game" class="screen"><button class="back" data-back="home">← Menu principal</button><div class="game-head"><div><span class="eyebrow" id="modeLabel">MODO LOCAL</span><h1>Onde está a <em>capivara?</em></h1></div><div class="counter"><small>CHANCES</small><strong id="remaining">5</strong></div></div><div class="pills"><span id="difficultyLabel">Normal</span><span id="attemptLabel">0 tentativas</span></div><p id="message" class="message">Toque em uma moita para procurar!</p><div id="board" class="board"></div><div class="game-bottom"><span>🌿 Explore com atenção.</span><button class="secondary" id="giveUp">Desistir</button></div></section>
-<section id="result" class="screen"><div class="result"><div id="resultEmoji" class="result-emoji">🎉</div><span class="eyebrow">FIM DE JOGO</span><h1 id="resultTitle">Você encontrou!</h1><p id="resultText"></p><div class="stats"><div><b id="resultAttempts">0</b><small>TENTATIVAS</small></div><div><b id="resultDifficulty">Normal</b><small>DIFICULDADE</small></div></div><button class="primary full" id="again">JOGAR NOVAMENTE</button><button class="secondary full" id="toHome">VOLTAR AO MENU</button></div></section>
-<section id="online" class="screen"><button class="back" data-back="home">← Voltar</button><div class="center"><span class="eyebrow">JOGUE COM OUTRA PESSOA</span><h1>Modo <em>Online</em></h1><p>Crie uma sala e compartilhe o código.</p></div><div class="online-grid"><article class="online-card"><h2>✨ Criar sala</h2><label>Seu nome</label><input id="hostName" placeholder="Seu nome" maxlength="20"><label>Dificuldade</label><select id="onlineLevel"><option value="muito-facil">Muito Fácil — 30</option><option value="facil">Fácil — 12</option><option value="normal" selected>Normal — 5</option><option value="dificil">Difícil — 3</option><option value="muito-dificil">Muito Difícil — 1</option></select><button class="primary" id="createRoom">CRIAR SALA</button></article><article class="online-card"><h2>🔑 Entrar em sala</h2><label>Seu nome</label><input id="guestName" placeholder="Seu nome" maxlength="20"><label>Código da sala</label><input id="roomCode" class="code" maxlength="5" placeholder="ABCDE"><button class="secondary" id="joinRoom">ENTRAR NA SALA</button></article></div><div id="roomStatus" class="room-status hidden"></div></section>
-</main><footer>JOGO DA CAPIVARINHA 2.0 · FEITO COM 🦫 E PYTHON</footer><div id="toast" class="toast"></div>
+
+<section id="difficulty" class="screen"><button class="back" data-back="home">← Menu principal</button><div class="center"><span class="eyebrow">ESCOLHA COM SABEDORIA</span><h1>Qual será o <em>desafio?</em></h1><p>Você tem um número limitado de erros. A cada palpite errado, o carro se aproxima.</p></div>
+<div class="levels">
+<button class="level" data-level="muito-facil"><span>🌱</span><b>Muito Fácil</b><strong>10</strong><small>chances</small></button>
+<button class="level" data-level="facil"><span>🍀</span><b>Fácil</b><strong>6</strong><small>chances</small></button>
+<button class="level selected" data-level="normal"><span>🌿</span><b>Normal</b><strong>3</strong><small>chances · original</small></button>
+<button class="level" data-level="dificil"><span>🌳</span><b>Difícil</b><strong>2</strong><small>chances</small></button>
+<button class="level" data-level="muito-dificil"><span>🔥</span><b>Impossível</b><strong>1</strong><small>chance</small></button>
+</div><div class="center"><button class="primary" id="startGame">COMEÇAR RESGATE →</button></div></section>
+
+<section id="game" class="screen"><button class="back" id="leaveGame">← Sair da partida</button><div class="game-heading"><div><span class="eyebrow" id="modeLabel">MODO SOLO</span><h1>Salve a <em>Capivarinha!</em></h1><p>Qual é o número secreto entre 1 e 100?</p></div><div class="chance-card"><small>CHANCES RESTANTES</small><strong id="remaining">3</strong></div></div>
+<div class="race-track" id="raceTrack"><div class="track-line"></div><div class="track-capy" id="trackCapy">🦫</div><div class="track-car" id="trackCar">🚗</div><div class="track-label">ZONA DE PERIGO</div></div>
+<div class="game-panel"><div class="game-meta"><span id="difficultyLabel">Normal</span><span id="attemptLabel">0 palpites</span><span id="turnLabel" class="hidden"></span></div>
+<p class="game-prompt" id="message">Digite seu palpite e tente salvar a capivarinha!</p>
+<form id="guessForm" class="guess-form"><label class="sr-only" for="guessInput">Seu palpite de 1 a 100</label><input id="guessInput" type="number" min="1" max="100" placeholder="1 – 100" autocomplete="off" required><button class="primary" id="guessButton">TENTAR</button></form>
+<div class="hint-box" id="hintBox">💡 <span>Uma dica aparecerá depois do seu primeiro erro.</span></div><div class="guess-history" id="guessHistory"></div></div>
+</section>
+
+<section id="result" class="screen"><div class="result-card"><div id="resultEmoji" class="result-emoji">🎉</div><span class="eyebrow">RESGATE FINALIZADO</span><h1 id="resultTitle">Você salvou a capivarinha!</h1><p id="resultText"></p><div class="result-stats"><div><b id="resultAttempts">0</b><small>PALPITES</small></div><div><b id="resultDifficulty">Normal</b><small>DIFICULDADE</small></div></div><button class="primary full" id="again">JOGAR NOVAMENTE</button><button class="secondary full" id="toHome">VOLTAR AO MENU</button></div></section>
+
+<section id="online" class="screen"><button class="back" data-back="home">← Menu principal</button><div class="center"><span class="eyebrow">DOIS JOGADORES · UM RESGATE</span><h1>Modo <em>cooperativo</em></h1><p>Compartilhem as chances e alternem os palpites para descobrir o número.</p></div><div class="online-grid">
+<article class="online-card"><div class="card-icon">✨</div><h2>Criar uma sala</h2><label for="hostName">Seu nome</label><input id="hostName" placeholder="Como quer ser chamado?" maxlength="20"><label for="onlineLevel">Dificuldade</label><select id="onlineLevel"><option value="muito-facil">Muito Fácil — 10 chances</option><option value="facil">Fácil — 6 chances</option><option value="normal" selected>Normal — 3 chances</option><option value="dificil">Difícil — 2 chances</option><option value="muito-dificil">Impossível — 1 chance</option></select><button class="primary" id="createRoom">CRIAR SALA</button></article>
+<article class="online-card"><div class="card-icon">🔑</div><h2>Entrar em uma sala</h2><label for="guestName">Seu nome</label><input id="guestName" placeholder="Como quer ser chamado?" maxlength="20"><label for="roomCode">Código da sala</label><input id="roomCode" class="code" maxlength="5" placeholder="ABCDE"><button class="secondary" id="joinRoom">ENTRAR NA SALA</button></article></div><div id="roomStatus" class="room-status hidden"></div></section>
+</main><footer>SALVE A CAPIVARINHA · 2.0 · FEITO COM 🦫 E PYTHON</footer><div id="toast" class="toast" role="status"></div>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body></html>
