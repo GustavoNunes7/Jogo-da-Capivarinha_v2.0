@@ -146,7 +146,7 @@ def enter_room(data):
     room["status"] = "playing"
     room["turn_sid"] = list(room["players"].keys())[0]
     join_room(code)
-    emit("room_joined", room_view(room))
+    emit("room_joined", room_view(room), to=code)
     emit("room_update", room_view(room), to=code)
 
 
