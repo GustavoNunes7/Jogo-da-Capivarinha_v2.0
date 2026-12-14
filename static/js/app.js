@@ -132,8 +132,18 @@ function connect(){
   if(d.result==="vitória"||d.result==="derrota"){
    game.target=d.target;game.done=false;
    const won=d.result==="vitória"&&(d.mode!=="versus"||d.winner===player);
-   $("#hintBox").textContent=d.mode==="versus"?(d.winner?"🏆 "+d.winner+" venceu o Versus!":"As chances dos dois acabaram."):(d.result==="vitória"?"🎉 Número encontrado!":"As chances acabaram.");
-   $("#message").textContent=d.mode==="versus"?(d.winner===player?"Você venceu! A Capivarinha foi salva!":d.winner+" venceu a partida."):(d.result==="vitória"?"Vocês salvaram a Capivarinha!":"A missão terminou.");
+   if(d.mode==="versus"){
+    if(d.winner){
+     $("#hintBox").textContent=d.winner===player?"🏆 Você venceu o Versus!":"🏆 "+d.winner+" venceu o Versus.";
+     $("#message").textContent=d.winner===player?"Você venceu!":d.winner+" venceu! Você perdeu.";
+    }else{
+     $("#hintBox").textContent="As chances dos dois acabaram.";
+     $("#message").textContent="Vocês perderam.";
+    }
+   }else{
+    $("#hintBox").textContent=d.result==="vitória"?"🎉 Número encontrado!":"As chances acabaram.";
+    $("#message").textContent=d.result==="vitória"?"Vocês salvaram a Capivarinha!":"A missão terminou.";
+   }
    finish(won);return;
   }
   sound(d.hint);
