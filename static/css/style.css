@@ -114,3 +114,12 @@ footer{text-align:center;padding:24px;color:#91a093;font-size:9px;letter-spacing
 .admin-danger{border:0;border-radius:11px;padding:13px 18px;background:linear-gradient(135deg,#a94e3e,#cb6b54);color:#fff;font:900 10px "DM Sans";cursor:pointer;box-shadow:0 7px 17px #a94e3e30}
 .admin-dialog-info{max-height:280px;overflow:auto;white-space:pre-wrap;background:#f0f5eb;border:1px solid #dce8d6;border-radius:13px;padding:14px;color:#405c43;font-size:11px;line-height:1.8;margin-bottom:14px}
 @media(max-width:700px){.admin-player,.admin-game{align-items:stretch;flex-direction:column}.admin-actions{justify-content:flex-start}.admin-actions button{flex:1 1 145px}.admin-section-head{align-items:flex-start;flex-direction:column}.admin-dialog{padding:23px 18px}.admin-dialog-actions{flex-direction:column-reverse}.admin-dialog-actions button{width:100%}}
+
+/* Loja de skins e vestiário */
+.skin-card .item-art,.wardrobe-art,.wardrobe-preview{display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#f7f4d9,#e7efdf 72%);border-radius:18px;overflow:hidden}
+.skin-card .item-art{height:145px;margin-bottom:13px}.skin-card .item-art img{width:100%;height:100%;object-fit:contain;padding:8px}
+.wardrobe-current{max-width:780px;margin:0 auto 30px;padding:20px 24px;display:flex;align-items:center;gap:22px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px #24452b0b}
+.wardrobe-preview{width:150px;height:130px;flex:none}.wardrobe-preview img{width:100%;height:100%;object-fit:contain;padding:8px}.wardrobe-current h2{font:900 23px Nunito;color:var(--green);margin:7px 0}.wardrobe-current p{font-size:12px;color:var(--muted)}
+.wardrobe-grid{max-width:960px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.wardrobe-card{padding:15px;background:#fff;border:1px solid var(--line);border-radius:18px;display:grid;gap:10px;text-align:center}.wardrobe-card.selected{border:2px solid #70a878;background:#f5f9f1}.wardrobe-art{height:135px}.wardrobe-art img{width:100%;height:100%;object-fit:contain;padding:8px}.wardrobe-card>b{font:900 13px Nunito;color:var(--green)}.wardrobe-card button{width:100%}
+@media(max-width:600px){.wardrobe-current{align-items:flex-start;flex-direction:column}.wardrobe-preview{width:100%;height:145px}}
