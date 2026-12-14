@@ -944,7 +944,21 @@ body.dark-mode .race-track.scene-road.danger{filter:saturate(1.15) brightness(.8
   transform:none!important;opacity:1;
   filter:drop-shadow(0 2px 2px #0005);animation:none!important;
 }
-#rematchPanel #confirmRematch{display:block;width:100%;margin:12px 0 8px}
+/* Online defeat: keep the gravestone grounded and prominent; stack exit below rematch. */
+#game .race-track.online-defeated .track-capy{
+  left:auto!important;right:14%!important;top:auto!important;bottom:18px!important;
+  width:148px!important;height:132px!important;object-fit:contain!important;
+  object-position:center bottom!important;transform:none!important;
+}
+#rematchPanel{display:flex;flex-direction:column;gap:10px}
+#rematchPanel #confirmRematch{display:block;width:100%;margin:12px 0 0;order:1}
+#rematchPanel #toHome{display:block;width:100%;margin:0;order:2}
+@media(max-width:760px){
+ #game .race-track.online-defeated .track-capy{right:9%!important;bottom:13px!important;width:118px!important;height:108px!important}
+}
+@media(max-width:390px){
+ #game .race-track.online-defeated .track-capy{right:5%!important;width:104px!important;height:96px!important}
+}
 #rematchPanel #toHome{display:block;width:100%;margin:8px 0 0}
 @media(max-width:760px){
   #game .race-track.online-defeated .track-capy{right:9%;bottom:15px;width:88px;height:78px}
