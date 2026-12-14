@@ -577,3 +577,42 @@ footer{text-align:center;padding:24px;color:#91a093;font-size:9px;letter-spacing
 .story-saves{margin:22px 0}.save-heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}.save-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.save-card{display:flex;flex-direction:column;gap:9px;padding:16px;border:1px solid #dce7d7;border-radius:16px;background:#fff}.save-card.selected{border-color:#65a66c;box-shadow:0 0 0 2px #65a66c22}.save-card small{color:#788574}.save-card button{width:100%;padding:9px;border-radius:10px}.story-cutscene{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 30%,#315a40,#101c18 75%);color:#fff}.story-cutscene.hidden{display:none}.cutscene-box{width:min(680px,100%);padding:clamp(24px,5vw,48px);text-align:center;border:1px solid #ffffff35;border-radius:24px;background:#14271fee;box-shadow:0 25px 80px #0008;animation:cutsceneEnter .6s ease both}.cutscene-box>span{letter-spacing:3px;font-size:11px;color:#b9d8a9;font-weight:900}.cutscene-art{font-size:clamp(64px,12vw,100px);margin:22px;animation:cutsceneFloat 3s ease-in-out infinite}.cutscene-box h2{font-size:clamp(25px,5vw,38px)}.cutscene-box p{font-size:16px;line-height:1.8;color:#d7e4d4;min-height:70px}.cutscene-box footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:28px}.cutscene-box button{margin-left:8px}@keyframes cutsceneEnter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}@keyframes cutsceneFloat{50%{transform:translateY(-9px)}}@media(max-width:650px){.save-grid{grid-template-columns:1fr}.cutscene-box footer{flex-wrap:wrap}}
 
 .cutscene-image{display:block;width:100%;height:clamp(210px,38vw,340px);object-fit:cover;border-radius:18px;margin:20px auto;box-shadow:0 14px 35px #0005;animation:cutsceneEnter .6s ease both}.cutscene-box{max-width:760px}.storyMap .story-chapter-grid{margin-top:20px}
+
+
+/* Cenários com identidades visuais próprias */
+.race-track.scene-classic{
+ background:
+  radial-gradient(ellipse at 78% 16%,#fff3b0 0 5%,transparent 5.5%),
+  linear-gradient(180deg,#8bc9ed 0%,#c5e8f5 43%,#8bc36f 44%,#4d914d 100%);
+}
+.race-track.scene-forest{
+ background:
+  radial-gradient(ellipse at 12% 38%,#315f3c 0 10%,transparent 10.5%),
+  radial-gradient(ellipse at 30% 34%,#3f7545 0 13%,transparent 13.5%),
+  radial-gradient(ellipse at 88% 35%,#28573a 0 14%,transparent 14.5%),
+  linear-gradient(180deg,#456f58 0%,#9dbb83 43%,#416f43 44%,#244d32 100%);
+}
+.race-track.scene-road{
+ background:
+  linear-gradient(90deg,transparent 0 38%,#d8c39a 38% 62%,transparent 62%),
+  repeating-linear-gradient(90deg,transparent 0 48%,#fff0c6 48% 50%,transparent 50% 100%),
+  linear-gradient(180deg,#f1c98d 0%,#f7e2b5 43%,#c7a875 44%,#8d7957 100%);
+}
+.race-track.scene-river{
+ background:
+  radial-gradient(ellipse at 50% 58%,#d2f4ee 0 4%,transparent 4.5%),
+  repeating-linear-gradient(0deg,#318f9c 0 13px,#56b6b4 14px 25px),
+  linear-gradient(180deg,#b7e7e5 0%,#d8f0df 42%,#318f9c 43%,#24717f 100%);
+}
+.race-track.scene-mountain{
+ background:
+  linear-gradient(135deg,transparent 0 35%,#87958b 35.5% 52%,transparent 52.5%),
+  linear-gradient(225deg,transparent 0 34%,#a7b5a8 34.5% 54%,transparent 54.5%),
+  linear-gradient(180deg,#a9c8dc 0%,#e0e8e3 43%,#899b8a 44%,#627663 100%);
+}
+.race-track.scene-valley{
+ background:
+  radial-gradient(ellipse at 18% 39%,#f3d58d 0 7%,transparent 7.5%),
+  radial-gradient(ellipse at 80% 37%,#e8c77f 0 9%,transparent 9.5%),
+  linear-gradient(180deg,#a9d7ef 0%,#e3efce 43%,#9bc77e 44%,#5d9c60 100%);
+}
