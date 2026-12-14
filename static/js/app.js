@@ -45,9 +45,53 @@ $("#resultEyebrow").textContent=won?"MISSÃO CONCLUÍDA":"FIM DA MISSÃO";$("#re
 const nextButton=$("#nextStory");nextButton.classList.add("hidden");nextButton.textContent="AVANÇAR PARA A PRÓXIMA ETAPA →";$("#again").textContent=storyPhase?"TENTAR ESTA ETAPA NOVAMENTE":"JOGAR NOVAMENTE";
 if(won&&!onlineMode){if(storyPhase){const done={...storyPhase};try{const marker=done.chapter+"-"+done.phase;if(!selectedSave.completed_phases.includes(marker)){selectedSave.completed_phases.push(marker);await persistStorySave();await stateAction({action:"reward",reward_id:"story-slot-"+selectedSave.slot+"-"+marker,coins:100,xp:50});await loadPlayerState();renderShop();renderProfile();}storyPhase=null;renderStory();const ni=storyLevels.findIndex(x=>!selectedSave.completed_phases.includes(x.chapter+"-"+x.phase));if(ni>=0){const nx=storyLevels[ni];nextButton.textContent="AVANÇAR PARA ETAPA "+(ni+1)+" →";nextButton.classList.remove("hidden");nextButton.onclick=()=>startStoryPhase(nx.chapter,nx.phase);$("#rewardNote").textContent="Etapa concluída! +100 Capicoins e +50 XP. A próxima etapa foi desbloqueada!";}else{$("#rewardNote").textContent="Jornada concluída! A Capivarinha encontrou seu novo lar!";nextButton.textContent="VER JORNADA CONCLUÍDA";nextButton.classList.remove("hidden");nextButton.onclick=()=>{renderStory();screen("story");};}}catch(err){$("#rewardNote").textContent="Não foi possível salvar esta etapa: "+err.message;nextButton.textContent="VOLTAR AO MAPA";nextButton.classList.remove("hidden");nextButton.onclick=async()=>{await loadPlayerState();renderStory();screen("story");};}}else{try{await stateAction({action:"reward",reward_id:"game-"+Date.now(),coins:game.attempts===1?50:30,xp:25});$("#rewardNote").textContent="Você ganhou "+(game.attempts===1?50:30)+" Capicoins e 25 XP!";}catch(err){$("#rewardNote").textContent="Vitória registrada, mas a recompensa não pôde ser salva: "+err.message;}}}else{$("#rewardNote").textContent="Toda tentativa faz parte da aventura.";if(storyPhase){const retry={...storyPhase};$("#again").onclick=()=>startStoryPhase(retry.chapter,retry.phase);}else{storyPhase=null;}}
 if(!onlineMode){try{await fetch("/api/records",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({player,difficulty:game.level,result:won?"vitória":"derrota",attempts:game.attempts})})}catch(e){}await loadRecords()}screen("result")}async function loadRecords(){try{const r=await fetch("/api/records");if(!r.ok)throw Error();const rows=await r.json();$("#recordsList").innerHTML=rows.length?rows.map(x=>"<div class='record-row'><b>"+safe(x.player)+"</b><span>"+(names[x.difficulty]||safe(x.difficulty))+"</span><span>"+x.attempts+" palpite(s)</span><strong>"+(x.result==="vitória"?"🏆 Vitória":"❌ Derrota")+"</strong></div>").join(""):"<p class='empty-records'>Sua primeira missão está esperando!</p>"}catch(e){$("#recordsList").textContent="Entre na sua conta para ver seu desempenho."}}
-function connect(){if(socket&&socket.connected)return;if(typeof io==="undefined"){notify("Biblioteca online indisponível. Verifique a conexão.");return}socket=io();socket.on("connect",()=>notify("Conectado ao servidor!"));socket.on("connect_error",()=>notify("Não foi possível conectar ao servidor."));socket.on("room_error",d=>notify(d.message));socket.on("room_created",r=>{roomCode=r.code;$("#roomStatus").classList.remove("hidden");$("#roomStatus").innerHTML="<b>SALA "+safe(r.code)+"</b><br>Compartilhe este código com seu parceiro. A missão começa quando ele entrar."});socket.on("room_joined",r=>{roomCode=r.code;game={level:r.difficulty,remaining:r.remaining,attempts:r.attempts||0,used:[],done:false};resetGameUI(true);screen("game")});socket.on("game_start",r=>{roomCode=r.code;onlineMode=true;game={level:r.difficulty,remaining:r.remaining,attempts:r.attempts||0,used:[],done:false};resetGameUI(true);screen("game");notify("Parceiro conectado! Salvem a capivarinha juntos.")});socket.on("room_update",r=>{if(r.status==="waiting"){$("#roomStatus").classList.remove("hidden");$("#roomStatus").innerHTML="<b>SALA "+safe(r.code)+"</b><br>Aguardando outro jogador..."}if(r.status==="playing"){$("#roomStatus").classList.add("hidden");if(game&&!game.done){$("#remaining").textContent=r.remaining;$("#attemptLabel").textContent=r.attempts+" palpite(s) compartilhados"}}});socket.on("room_guess_result",d=>{if(!game||game.done)return;game.remaining=d.remaining;game.attempts=d.attempts;game.used.push(d.value);addHistory(d.value);$("#remaining").textContent=d.remaining;$("#attemptLabel").textContent=d.attempts+" palpite(s) compartilhados";if(d.result==="vitória"||d.result==="derrota"){game.target=d.target;game.done=false;$("#hintBox").textContent=d.result==="vitória"?"🎉 Número encontrado!":"As chances acabaram.";$("#message").textContent=d.result==="vitória"?"Vocês salvaram a capivarinha!":"A missão terminou.";finish(d.result==="vitória");return}sound(d.hint);$("#hintBox").className="hint-box "+(d.hint==="menor"?"hint-high":"hint-low");$("#hintBox").textContent=(d.hint==="menor"?"⬇️ O número secreto é MENOR.":"⬆️ O número secreto é MAIOR.")+" Palpite de "+d.player+".";$("#message").textContent=d.hint==="menor"?"Ainda não chegou! Busquem um número menor.":"Está chegando perto! Busquem um número maior.";moveCar()})}
-$("#createRoom").onclick=()=>{startMusic();onlineMode=true;connect();const send=()=>socket.emit("create_room",{name:$("#hostName").value.trim()||"Jogador 1",difficulty:$("#onlineLevel").value});if(socket.connected)send();else socket.once("connect",send)};
-$("#joinRoom").onclick=()=>{startMusic();onlineMode=true;connect();const code=$("#roomCode").value.trim().toUpperCase();if(code.length!==5){notify("Digite um código de 5 caracteres.");return}const send=()=>socket.emit("join_room",{name:$("#guestName").value.trim()||"Jogador 2",code});if(socket.connected)send();else socket.once("connect",send)};
+function connect(){
+ if(socket&&socket.connected)return;
+ if(typeof io==="undefined"){notify("Biblioteca online indisponível. Verifique a conexão.");return}
+ socket=io();
+ socket.on("connect",()=>notify("Conectado ao servidor!"));
+ socket.on("connect_error",()=>notify("Não foi possível conectar ao servidor."));
+ socket.on("room_error",d=>notify(d.message));
+ socket.on("room_created",r=>{
+  roomCode=r.code;$("#roomStatus").classList.remove("hidden");
+  $("#roomStatus").innerHTML="<b>SALA "+safe(r.code)+"</b><br>"+(r.mode==="versus"?"Modo Versus: cada jogador terá suas próprias chances.":"Modo Dupla: palpites e chances compartilhados.")+"<br>Compartilhe o código para começar.";
+ });
+ socket.on("room_joined",r=>{roomCode=r.code;game={level:r.difficulty,remaining:r.remaining,attempts:0,used:[],done:false,mode:r.mode};resetGameUI(true);screen("game")});
+ socket.on("game_start",r=>{
+  roomCode=r.code;onlineMode=true;game={level:r.difficulty,remaining:r.remaining,attempts:0,used:[],done:false,mode:r.mode};
+  resetGameUI(true);screen("game");
+  $("#message").textContent=r.mode==="versus"?"Versus iniciado! Cada jogador joga no próprio ritmo.":"Parceiro conectado! Salvem a Capivarinha juntos.";
+  notify(r.mode==="versus"?"Valendo! Quem acertar primeiro vence.":"Parceiro conectado! Boa missão!");
+ });
+ socket.on("room_update",r=>{
+  if(r.status==="waiting"){$("#roomStatus").classList.remove("hidden");$("#roomStatus").innerHTML="<b>SALA "+safe(r.code)+"</b><br>Aguardando outro jogador..."}
+  if(r.status==="playing"){$("#roomStatus").classList.add("hidden");if(game&&!game.done&&r.mode==="dupla"){$("#remaining").textContent=r.remaining;$("#attemptLabel").textContent=r.attempts+" palpite(s) compartilhados"}}
+ });
+ socket.on("room_guess_result",d=>{
+  if(!game||game.done)return;
+  if(d.mode==="versus"){
+   if(d.player===player){game.remaining=d.remaining;game.attempts=d.attempts;game.used.push(d.value);$("#remaining").textContent=d.remaining;$("#attemptLabel").textContent=d.attempts+" de você"}
+   $("#message").textContent=d.player+" tentou "+d.value+". "+(d.hint==="menor"?"O segredo é menor.":"O segredo é maior.");
+  }else{
+   game.remaining=d.remaining;game.attempts=d.attempts;game.used.push(d.value);
+   $("#remaining").textContent=d.remaining;$("#attemptLabel").textContent=d.attempts+" palpite(s) compartilhados";
+   $("#message").textContent=d.player+" tentou "+d.value+".";
+  }
+  addHistory(d.value);
+  if(d.result==="vitória"||d.result==="derrota"){
+   game.target=d.target;game.done=false;
+   const won=d.result==="vitória"&&(d.mode!=="versus"||d.winner===player);
+   $("#hintBox").textContent=d.mode==="versus"?(d.winner?"🏆 "+d.winner+" venceu o Versus!":"As chances dos dois acabaram."):(d.result==="vitória"?"🎉 Número encontrado!":"As chances acabaram.");
+   $("#message").textContent=d.mode==="versus"?(d.winner===player?"Você venceu! A Capivarinha foi salva!":d.winner+" venceu a partida."):(d.result==="vitória"?"Vocês salvaram a Capivarinha!":"A missão terminou.");
+   finish(won);return;
+  }
+  sound(d.hint);
+  $("#hintBox").className="hint-box "+(d.hint==="menor"?"hint-high":"hint-low");
+  $("#hintBox").textContent=(d.hint==="menor"?"⬇️ O número secreto é MENOR.":"⬆️ O número secreto é MAIOR.")+(d.mode==="versus"?" Palpite de "+d.player+".":" Palpite de "+d.player+".");
+  moveCar();
+ });
+}
+
 $("#roomCode").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5));
 syncSettings();loadRecords();
 
