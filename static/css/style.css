@@ -51,3 +51,21 @@ footer{text-align:center;padding:24px;color:#91a093;font-size:9px;letter-spacing
 .story-intro>span{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#6e8c65}
 .story-intro h2{font:900 22px Nunito;margin:5px 0}.story-intro p{font-size:12px;line-height:1.6;margin:0;color:#657461}
 @media(max-width:600px){.trail-chapter{padding:14px}.trail-chapter-head{align-items:flex-start}.trail-art{width:48px;height:48px;flex-basis:48px;font-size:26px}.trail-chapter-head h2{font-size:17px}.trail-nodes{gap:4px;padding-left:0;padding-right:0}.trail-node{width:31%;min-height:96px}.trail-node>span{width:50px;height:50px}.trail-nodes:before{left:17%;right:17%;top:46px}}
+
+/* Seleção de cenários do Modo Solo: desbloqueios conquistados no Modo História */
+.scenario-progress{margin:12px auto 0;color:var(--green2);font-size:11px;font-weight:900}
+.scenario-grid{max-width:900px;margin:28px auto 40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.scenario-card{min-height:185px;padding:20px 15px;border:2px solid var(--line);border-radius:19px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--ink);text-align:center;transition:.2s}
+.scenario-card.unlocked{cursor:pointer}.scenario-card.unlocked:hover{transform:translateY(-4px);border-color:#9fbe91;box-shadow:0 9px 24px #24452b12}
+.scenario-card.selected{border-color:var(--green2);background:#f0f8ec;box-shadow:0 0 0 3px #43885c18}
+.scenario-card.locked{opacity:.62;background:#ecefe8;cursor:not-allowed}
+.scenario-art{width:65px;height:65px;border-radius:20px;display:grid;place-items:center;background:#eaf2e4;font-size:35px}
+.scenario-card.locked .scenario-art{filter:grayscale(1)}
+.scenario-card b{font:900 14px Nunito}.scenario-card small{max-width:220px;color:var(--muted);font-size:10px;line-height:1.45}
+.race-track.scene-forest{background:linear-gradient(180deg,#d8e9cf 0%,#e7efcf 42%,#8fb18a 43%,#719d77 100%)}
+.race-track.scene-road{background:linear-gradient(180deg,#dcebd4 0%,#e8e8cb 43%,#a8bd91 44%,#9ab184 100%)}
+.race-track.scene-river{background:linear-gradient(180deg,#d9f0eb 0%,#c7e8e1 43%,#7bb9b1 44%,#65a39b 100%)}
+.race-track.scene-mountain{background:linear-gradient(180deg,#e7e9df 0%,#d9dfd0 43%,#a5b09b 44%,#8e9c89 100%)}
+.race-track.scene-valley{background:linear-gradient(180deg,#e5f0d8 0%,#d7e9c4 43%,#9cc38e 44%,#78a978 100%)}
+@media(max-width:700px){.scenario-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.scenario-card{min-height:160px;padding:14px 10px}}
+@media(max-width:420px){.scenario-grid{grid-template-columns:1fr}}
