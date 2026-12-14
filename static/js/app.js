@@ -59,11 +59,24 @@ function renderRoomLobby(r){
  box.innerHTML="<h2>Sala "+safe(r.code)+"</h2><p>"+(r.mode==="versus"?"⚔️ Versus":"🤝 Dupla")+" · "+safe(names[r.difficulty]||r.difficulty)+"</p><p>Código para compartilhar: <strong>"+safe(r.code)+"</strong></p><h3>Jogadores ("+r.players.length+"/2)</h3><ul>"+players+(r.players.length<2?"<li>Aguardando outro jogador entrar...</li>":"")+"</ul>"+(r.is_host?'<button type="button" class="primary full" id="startRoom" '+(r.players.length<2?"disabled":"")+'>INICIAR PARTIDA</button>':"<p>Aguardando o criador iniciar a partida…</p>");
  const start=$("#startRoom");if(start)start.onclick=()=>socket.emit("start_room",{code:roomCode});
 }
-$("#createRoom").onclick=()=>{connect();player=$("#hostName").value.trim()||"Jogador";if(!socket||!socket.connected){notify("Conectando ao servidor… clique novamente.");return}socket.emit("create_room",{name:player,difficulty:$("#onlineLevel").value,mode:$("#onlineMode").value})};
-$("#joinRoom").onclick=()=>{connect();player=$("#guestName").value.trim()||"Jogador 2";const code=$("#roomCode").value.trim().toUpperCase();if(code.length!==5){notify("Digite o código de 5 caracteres.");return}if(!socket||!socket.connected){notify("Conectando ao servidor… clique novamente.");return}socket.emit("join_room",{name:player,code})};
+let roomActionPending=false;
+function runWhenConnected(action){
+ if(typeof io==="undefined"){notify("Biblioteca online indisponível. Verifique a conexão.");return}
+ if(socket&&socket.connected){action();return}
+ if(roomActionPending)return;
+ roomActionPending=true;
+ connect();
+ if(!socket){roomActionPending=false;return}
+ const run=()=>{if(!roomActionPending)return;roomActionPending=false;action()};
+ socket.once("connect",run);
+ socket.once("connect_error",()=>{roomActionPending=false;notify("Não foi possível conectar ao servidor.")});
+}
+
+$("#createRoom").onclick=()=>{player=$("#hostName").value.trim()||"Jogador";runWhenConnected(()=>socket.emit("create_room",{name:player,difficulty:$("#onlineLevel").value,mode:$("#onlineMode").value}))};
+$("#joinRoom").onclick=()=>{player=$("#guestName").value.trim()||"Jogador 2";const code=$("#roomCode").value.trim().toUpperCase();if(code.length!==5){notify("Digite o código de 5 caracteres.");return}runWhenConnected(()=>socket.emit("join_room",{name:player,code}))};
 
 function connect(){
- if(socket&&socket.connected)return;
+ if(socket)return;
  if(typeof io==="undefined"){notify("Biblioteca online indisponível. Verifique a conexão.");return}
  socket=io();
  socket.on("connect",()=>notify("Conectado ao servidor!"));
