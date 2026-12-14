@@ -5,6 +5,24 @@ cd /d "%~dp0"
 cls
 set "PORT=5000"
 set "URL=http://127.0.0.1:%PORT%/"
+echo [*] Verificando atualizacoes do jogo no GitHub...
+where git >nul 2>&1
+if errorlevel 1 (
+  echo [AVISO] Git nao encontrado. Iniciando com os arquivos locais.
+) else (
+  if exist ".git" (
+    git pull --ff-only origin main
+    if errorlevel 1 (
+      echo.
+      echo [ERRO] Nao foi possivel atualizar o jogo.
+      echo Verifique sua conexao ou resolva alteracoes locais antes de continuar.
+      pause
+      exit /b 1
+    )
+  ) else (
+    echo [AVISO] Esta pasta nao e um repositorio Git. Pulando atualizacao.
+  )
+)
 echo =====================================================
 echo             JOGO DA CAPIVARINHA 2.0
 echo =====================================================
