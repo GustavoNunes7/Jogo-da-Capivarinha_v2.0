@@ -123,3 +123,50 @@ footer{text-align:center;padding:24px;color:#91a093;font-size:9px;letter-spacing
 .wardrobe-grid{max-width:960px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
 .wardrobe-card{padding:15px;background:#fff;border:1px solid var(--line);border-radius:18px;display:grid;gap:10px;text-align:center}.wardrobe-card.selected{border:2px solid #70a878;background:#f5f9f1}.wardrobe-art{height:135px}.wardrobe-art img{width:100%;height:100%;object-fit:contain;padding:8px}.wardrobe-card>b{font:900 13px Nunito;color:var(--green)}.wardrobe-card button{width:100%}
 @media(max-width:600px){.wardrobe-current{align-items:flex-start;flex-direction:column}.wardrobe-preview{width:100%;height:145px}}
+
+
+/* Organização da Loja e do Modo História */
+.story-progress-panel{max-width:850px;margin:18px auto 26px;padding:18px 22px;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 7px 22px #243a2608}
+.story-progress-copy{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--green);font-size:12px}
+.story-progress-copy span{color:var(--muted);font-size:11px}
+.story-progress-track,.chapter-progress{height:9px;overflow:hidden;background:#e9efe5;border-radius:99px}
+.story-progress-track{margin-top:13px}
+.story-progress-track span,.chapter-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#79ad70,#d2b65d);transition:width .25s}
+.trail-chapter{padding:22px}
+.trail-chapter-head{align-items:flex-start}
+.trail-chapter-copy{flex:1;min-width:0}
+.trail-chapter-copy h2{margin:5px 0 7px}
+.trail-chapter-copy p{max-width:680px}
+.chapter-progress{max-width:260px;height:6px;margin:12px 0 5px}
+.trail-chapter-copy>small{font-size:9px;color:#6e806b;font-weight:800}
+.trail-nodes{padding-top:25px}
+.shop-content{max-width:1000px;margin:0 auto 40px}
+.shop-balance{max-width:1000px}
+.shop-section{margin:25px 0 34px}
+.shop-section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:0 0 15px;padding:0 2px}
+.shop-section-heading h2{font:900 23px Nunito;color:var(--green);margin:5px 0}
+.shop-section-heading p{max-width:650px;margin:0;color:var(--muted);font-size:11px;line-height:1.55}
+.shop-count{flex:none;padding:8px 11px;border-radius:99px;background:#eaf2e5;color:#47744b;font-size:10px;font-weight:900}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:15px}
+.skin-card{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.skin-card .item-art{height:145px;flex:none;display:grid;place-items:center}
+.skin-card .item-art img{max-width:100%;max-height:100%;object-fit:contain}
+.skin-placeholder{display:grid;place-items:center;width:86px;height:86px;border-radius:50%;background:#ffffffb8;font-size:43px}
+.skin-card h3{margin:7px 0 3px}
+.skin-card .skin-note{min-height:34px;margin:0 0 6px}
+.skin-art-note{display:block;min-height:26px;color:#8a9687;font-size:9px;line-height:1.4}
+.skin-card button{margin-top:auto}
+.skin-card.owned{border-color:#c9dfc3}
+.skin-card.exclusive{background:linear-gradient(145deg,#fffdf5,#f5f0dc);border-color:#e6d7a9}
+.shop-exclusive-section{padding:20px;border:1px solid #eadfbd;border-radius:20px;background:#fffdf6}
+@media(max-width:600px){
+ .story-progress-panel{padding:15px}
+ .story-progress-copy{align-items:flex-start;flex-direction:column;gap:6px}
+ .trail-chapter{padding:15px}
+ .shop-section-heading{align-items:flex-start;flex-direction:column}
+ .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .skin-card{padding:13px}
+ .skin-card .item-art{height:112px}
+ .skin-placeholder{width:68px;height:68px;font-size:34px}
+}
+@media(max-width:390px){.shop-grid{grid-template-columns:1fr}}
