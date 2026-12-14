@@ -68,9 +68,13 @@ def home():
 
 @app.get("/api/records")
 def get_records():
+    user = current_user()
+    if not user:
+        return jsonify([])
     with connection() as con:
         rows = con.execute(
-            "SELECT player,difficulty,result,attempts,created_at FROM records ORDER BY id DESC LIMIT 12"
+            "SELECT player,difficulty,result,attempts,created_at FROM records WHERE user_id=? ORDER BY id DESC LIMIT 12",
+            (user["id"],)
         ).fetchall()
     return jsonify([dict(row) for row in rows])
 
