@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 130" role="img" aria-label="Capivarinha exploradora">
+<ellipse cx="89" cy="111" rx="59" ry="8" fill="#324b34" opacity=".14"/>
+<path d="M32 80 Q27 55 49 48 Q65 35 100 43 Q128 45 143 67 Q151 79 142 97 Q132 111 94 108 L55 107 Q31 103 32 80Z" fill="#a96f42" stroke="#6b4b35" stroke-width="3"/>
+<path d="M52 80 Q80 59 119 72 Q133 79 131 94 Q111 106 78 101 Q55 99 52 80Z" fill="#d99a63" opacity=".82"/>
+<path d="M45 53 Q35 40 43 29 Q58 24 67 44Z" fill="#a96f42" stroke="#6b4b35" stroke-width="3"/>
+<path d="M49 34 Q44 28 50 25 Q58 27 57 37Z" fill="#e7b0a0"/>
+<path d="M117 54 Q133 39 145 50 Q154 61 146 75 L130 79Z" fill="#a96f42" stroke="#6b4b35" stroke-width="3"/>
+<ellipse cx="147" cy="72" rx="12" ry="9" fill="#d99a63" stroke="#6b4b35" stroke-width="2"/>
+<circle cx="134" cy="59" r="3.8" fill="#211d19"/>
+<circle cx="135" cy="58" r="1.2" fill="#fff"/>
+<path d="M140 80 Q146 84 151 80" fill="none" stroke="#6b4b35" stroke-width="2" stroke-linecap="round"/>
+<path d="M55 100 L53 113 M76 103 L75 114 M119 101 L120 113 M137 96 L140 108" stroke="#6b4b35" stroke-width="6" stroke-linecap="round"/>
+<path d="M34 78 Q20 76 22 88" fill="none" stroke="#6b4b35" stroke-width="4" stroke-linecap="round"/>
+<path d="M48 49 Q88 20 126 47 L119 57 Q85 43 53 59Z" fill="#52784c" stroke="#31583b" stroke-width="4"/><path d="M79 28 Q87 9 99 28Z" fill="#b77b36" stroke="#795126" stroke-width="3"/>
+</svg>
