@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-const screens=["home","difficulty","scenarios","game","result","online","story","shop","profile","auth","admin"];
+const screens=["home","difficulty","scenarios","game","result","online","story","shop","profile","wardrobe","auth","admin"];
 const chances={"muito-facil":20,"facil":12,"normal":7,"dificil":3,"muito-dificil":1};
 const names={"muito-facil":"Muito Fácil","facil":"Fácil","normal":"Normal","dificil":"Difícil","muito-dificil":"Impossível"};
 let level="normal",game=null,socket=null,roomCode=null,player="Jogador",onlineMode=false,storyPhase=null,selectedScenario="classic";
@@ -31,7 +31,7 @@ $("#musicToggle").onchange=e=>{audio.music=e.target.checked;if(audio.music)start
 $("#sfxToggle").onchange=e=>{audio.sfx=e.target.checked;if(audio.sfx)sound("guess")};
 $("#volumeControl").oninput=e=>{audio.volume=Number(e.target.value)/100;$("#volumeValue").textContent=e.target.value+"%"};
 function startLocal(){player="Jogador";game={level,remaining:chances[level],attempts:0,target:Math.floor(Math.random()*100)+1,used:[],done:false};resetGameUI(false);const scene=storyPhase?storyLevels.find(x=>x.chapter===storyPhase.chapter&&x.phase===storyPhase.phase)?.scene:soloScenarios.find(x=>x.id===selectedScenario)?.scene||"classic";$("#raceTrack").classList.remove("scene-forest","scene-road","scene-river","scene-mountain","scene-valley");if(scene&&scene!=="classic")$("#raceTrack").classList.add("scene-"+scene);if(!storyPhase)$("#storyIntro").classList.add("hidden");screen("game");$("#guessInput").focus()}
-function resetGameUI(online){$("#modeLabel").textContent=online?"MODO ONLINE · SALA "+roomCode:"MODO SOLO";$("#difficultyLabel").textContent=names[game.level];$("#remaining").textContent=game.remaining;$("#attemptLabel").textContent="0 palpites";$("#message").textContent="A capivarinha precisa de você. Qual é seu palpite?";$("#hintBox").className="hint-box";$("#hintBox").textContent="💡 Digite um número entre 1 e 100 para começar.";$("#guessHistory").innerHTML="";$("#trackCar").style.left="5%";$("#trackCapy").src="/static/icons/capivarinha.png";$("#trackCapy").alt="Capivarinha";$("#trackCapy").classList.remove("saved");$("#resultCharacter").src="/static/icons/capivarinha.png";$("#resultCharacter").alt="Capivarinha";$("#raceTrack").classList.remove("danger","celebrate");$("#guessInput").disabled=false;$("#guessButton").disabled=false;$("#guessInput").value="";$("#onlineTurn").classList.toggle("hidden",!online);$("#encouragement").textContent="Cada palpite aproxima você do resgate."}
+function resetGameUI(online){$("#modeLabel").textContent=online?"MODO ONLINE · SALA "+roomCode:"MODO SOLO";$("#difficultyLabel").textContent=names[game.level];$("#remaining").textContent=game.remaining;$("#attemptLabel").textContent="0 palpites";$("#message").textContent="A capivarinha precisa de você. Qual é seu palpite?";$("#hintBox").className="hint-box";$("#hintBox").textContent="💡 Digite um número entre 1 e 100 para começar.";$("#guessHistory").innerHTML="";$("#trackCar").style.left="5%";$("#trackCapy").src=equippedCapyImage();$("#trackCapy").alt="Capivarinha";$("#trackCapy").classList.remove("saved");$("#resultCharacter").src=equippedCapyImage();$("#resultCharacter").alt="Capivarinha";$("#raceTrack").classList.remove("danger","celebrate");$("#guessInput").disabled=false;$("#guessButton").disabled=false;$("#guessInput").value="";$("#onlineTurn").classList.toggle("hidden",!online);$("#encouragement").textContent="Cada palpite aproxima você do resgate."}
 function submitGuess(){if(!game||game.done)return;const input=$("#guessInput");const n=Number(input.value);if(!Number.isInteger(n)||n<1||n>100){notify("Digite um número inteiro de 1 a 100.");input.focus();return}if(game.used.includes(n)){notify("Você já tentou esse número.");input.select();return}if(onlineMode){if(!socket||!socket.connected){notify("Conexão com a sala perdida.");return}socket.emit("room_guess",{code:roomCode,value:n});input.value="";return}applyGuess(n)}
 function addHistory(n){const chip=document.createElement("span");chip.className="guess-chip";chip.textContent=n;$("#guessHistory").prepend(chip)}
 function moveCar(){const progress=game.attempts/Math.max(1,chances[game.level]);$("#trackCar").style.left=Math.min(78,5+progress*72)+"%";if(game.remaining<=1){$("#raceTrack").classList.add("danger");$("#trackCapy").src="/static/icons/desperada.png";$("#trackCapy").alt="Capivarinha desesperada";$("#encouragement").textContent="⚠️ Última chance! A capivarinha precisa de você!";sound("danger")}else $("#encouragement").textContent="O carro está se aproximando. Pense bem no próximo palpite."}
@@ -76,6 +76,11 @@ const chapterData=[
 const storyLevels=chapterData.flatMap(ch=>ch.levels.map((v,i)=>({chapter:ch.id,phase:i+1,title:v[0],text:v[1],emoji:v[2],scene:ch.scene})));
 const storyDifficulties=["muito-facil","muito-facil","facil","facil","facil","normal","normal","normal","dificil","dificil","dificil","muito-dificil","muito-dificil","muito-dificil","muito-dificil"];
 const fallbackItems={
+capy_classic:{name:"Capivarinha Clássica",category:"Capivarinhas",price:0,emoji:"🦫",image:"/static/icons/capy_classic.svg",type:"skin"},
+capy_explorer:{name:"Capivarinha Exploradora",category:"Capivarinhas",price:180,emoji:"🧢",image:"/static/icons/capy_explorer.svg",type:"skin"},
+capy_forest:{name:"Capivarinha da Floresta",category:"Capivarinhas",price:260,emoji:"🌿",image:"/static/icons/capy_forest.svg",type:"skin"},
+capy_golden:{name:"Capivarinha Dourada",category:"Capivarinhas",price:600,emoji:"✨",image:"/static/icons/capy_golden.svg",type:"skin"},
+capy_night:{name:"Capivarinha Noturna",category:"Capivarinhas",price:420,emoji:"🌙",image:"/static/icons/capy_night.svg",type:"skin"},
 explorer_hat:{name:"Chapéu de Explorador",category:"Chapéus",price:120,emoji:"🤠"},
 round_glasses:{name:"Óculos Redondos",category:"Acessórios",price:90,emoji:"🤓"},
 green_scarf:{name:"Cachecol Verde",category:"Acessórios",price:150,emoji:"🧣"},
@@ -85,9 +90,11 @@ leaf_friend:{name:"Companheiro Folhinha",category:"Companheiros",price:350,emoji
 };
 async function loadPlayerState(){
  if(!loggedUser){catalog=fallbackItems;return;}
- try{const r=await fetch("/api/state");const d=await r.json();if(!r.ok)throw Error(d.error||"Não foi possível carregar o perfil.");playerState=d;catalog=d.items||fallbackItems;}
+ try{const r=await fetch("/api/state");const d=await r.json();if(!r.ok)throw Error(d.error||"Não foi possível carregar o perfil.");playerState=d;catalog=d.items||fallbackItems;if(!playerState.inventory.includes("capy_classic"))playerState.inventory.push("capy_classic");if(!playerState.equipped||playerState.equipped==="default")playerState.equipped="capy_classic";applyEquippedCapy();}
  catch(e){notify(e.message);}
 }
+function equippedCapyImage(){const item=catalog[playerState.equipped];return item&&item.image?item.image:"/static/icons/capivarinha.png";}
+function applyEquippedCapy(){const src=equippedCapyImage();["#trackCapy","#resultCharacter","#heroCapy"].forEach(sel=>{const el=$(sel);if(el)el.src=src;});}
 async function stateAction(payload){
  if(!loggedUser)throw Error("Entre na sua conta para salvar o progresso.");
  const r=await fetch("/api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
@@ -261,5 +268,6 @@ $("#adminGames").addEventListener("click",async e=>{
 $("#openStory").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("story")};
 $("#openShop").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("shop")};
 $("#openProfile").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("profile")};
+$("#openWardrobe").onclick=async()=>{if(!await requireAccount())return;await refreshHub();renderWardrobe();screen("wardrobe")};
 $("#openOnline").onclick=async()=>{if(!await requireAccount())return;screen("online")};
 initAccount();
