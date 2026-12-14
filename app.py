@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, session
 from flask_socketio import SocketIO, join_room, emit
 import sqlite3
 import random
@@ -6,9 +6,9 @@ import string
 from pathlib import Path
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "capivarinha-game-local"
+app.config.update(SECRET_KEY=os.environ.get("CAPIVARINHA_SECRET_KEY", "troque-esta-chave-antes-de-publicar"), SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1", PERMANENT_SESSION_LIFETIME=60*60*24*30)
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
-DB_PATH = Path(__file__).with_name("capivarinha.db")
+DB_PATH = Path(__file__).with_name("capivarinha.db")\napp.register_blueprint(auth_bp)
 
 # O nível Normal preserva as três chances do jogo original.
 DIFFICULTIES = {
