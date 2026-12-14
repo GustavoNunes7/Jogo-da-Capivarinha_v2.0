@@ -49,6 +49,7 @@ function showRematchPanel(){
  let panel=$("#rematchPanel");
  if(!panel){panel=document.createElement("div");panel.id="rematchPanel";panel.className="online-card";$("#result").querySelector(".result").appendChild(panel)}
  panel.innerHTML="<h2>Continuar juntos?</h2><p>Escolham se querem jogar outra rodada na mesma sala.</p>"+(isRoomHost?'<label for="rematchMode">Próximo modo (criador)</label><select id="rematchMode"><option value="dupla">🤝 Dupla</option><option value="versus">⚔️ Versus</option></select>':"")+'<p id="rematchStatus">Aguardando confirmação dos jogadores.</p><button class="primary full" id="confirmRematch">CONTINUAR JUNTOS</button>';
+ const exitButton=$("#toHome");exitButton.textContent="SAIR";exitButton.classList.remove("hidden");panel.appendChild(exitButton);
  const select=$("#rematchMode");if(select){select.value=game.mode||"dupla";select.disabled=false}
  $("#confirmRematch").onclick=()=>{const mode=$("#rematchMode")?$("#rematchMode").value:game.mode;socket.emit("rematch_confirm",{code:roomCode,mode});$("#confirmRematch").disabled=true;$("#rematchStatus").textContent="Você confirmou. Aguardando o parceiro…"};
 }
