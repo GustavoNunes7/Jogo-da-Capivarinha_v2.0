@@ -103,7 +103,8 @@ def add_record():
 def new_code():
     return "".join(random.choices(string.ascii_uppercase + string.digits, k=5))
 
-def room_view(room):
+def room_view(room, viewer_sid=None):
+    viewer_sid = viewer_sid or request.sid
     players = []
     for sid, name in room["players"].items():
         stats = room.get("player_stats", {}).get(sid, {})
@@ -111,11 +112,11 @@ def room_view(room):
             "name": name,
             "remaining": stats.get("remaining", room["remaining"]),
             "attempts": stats.get("attempts", 0),
-            "is_me": sid == request.sid,
+            "is_me": sid == viewer_sid,
         })
     return {
         "code": room["code"], "difficulty": room["difficulty"],
-        "players": players, "status": room["status"], "is_host": room.get("host_sid") == request.sid,
+        "players": players, "status": room["status"], "is_host": room.get("host_sid") == viewer_sid,
         "remaining": room["remaining"], "attempts": room["attempts"],
         "last_hint": room.get("last_hint", ""), "mode": room.get("mode", "dupla"),
         "winner": room.get("winner"), "current_turn": room.get("players", {}).get(room.get("current_turn")), "is_my_turn": room.get("current_turn") == request.sid, "player_stats": {
@@ -126,6 +127,10 @@ def room_view(room):
             if sid in room["players"]
         }
     }
+
+def broadcast_room_update(room):
+    for sid in list(room["players"]):
+        socketio.emit("room_update", room_view(room, sid), to=sid)
 
 @socketio.on("create_room")
 def create_room(data):
@@ -164,7 +169,7 @@ def enter_room(data):
     room["player_stats"][request.sid] = {"remaining": limit, "attempts": 0, "used": set()}
     join_room(code)
     emit("room_joined", room_view(room))
-    emit("room_update", room_view(room), to=code)
+    broadcast_room_update(room)
 
 @socketio.on("start_room")
 def start_room(data):
