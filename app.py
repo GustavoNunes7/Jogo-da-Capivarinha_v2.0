@@ -200,6 +200,8 @@ def room_guess(data):
         emit("room_error", {"message": "O número precisa estar entre 1 e 100."}); return
     mode = room.get("mode", "dupla")
     stats = room["player_stats"][request.sid]
+    if mode == "versus" and stats["remaining"] <= 0:
+        emit("room_error", {"message": "Você já usou todas as suas chances. Aguarde o resultado da partida."}); return
     used = stats["used"] if mode == "versus" else room["used"]
     if mode == "dupla" and request.sid != room.get("current_turn"):
         emit("room_error", {"message": "Ainda não é sua vez. Aguarde o outro jogador."}); return
@@ -207,7 +209,7 @@ def room_guess(data):
         emit("room_error", {"message": "Esse número já foi tentado."}); return
     used.add(value)
     stats["attempts"] += 1
-    stats["remaining"] -= 1
+    stats["remaining"] = max(0, stats["remaining"] - 1)
     room["attempts"] += 1
     if mode == "dupla":
         room["remaining"] -= 1
@@ -239,6 +241,8 @@ def room_guess(data):
         "target": room["target"] if room["status"] in ("won", "lost") else None,
         "player": name, "winner": room.get("winner"), "mode": mode, "current_turn": room.get("players", {}).get(room.get("current_turn")),
         "player_stats": room_view(room)["player_stats"],
+        "player_remaining": stats["remaining"],
+        "player_out": mode == "versus" and stats["remaining"] <= 0,
         "status": room["status"]
     }
     for sid in list(room["players"]):
