@@ -167,9 +167,9 @@ async function authRequest(url,data){
 }
 function setAuthTab(which){const login=which==="login";$("#loginForm").classList.toggle("hidden",!login);$("#registerForm").classList.toggle("hidden",login);$("#showLogin").classList.toggle("active",login);$("#showRegister").classList.toggle("active",!login);}
 function updateAccountUI(){
- const b=$("#accountButton"),w=$("#accountWelcome");
- if(loggedUser){b.textContent="Sair";w.classList.remove("hidden");w.innerHTML="<b>Olá, "+safe(loggedUser.name)+"!</b><span>Conta de "+(loggedUser.role==="admin"?"administrador":"jogador")+"</span>"+(loggedUser.role==="admin"?"<button class='secondary' id='openAdmin'>Painel administrativo</button>":"");const a=$("#openAdmin");if(a)a.onclick=loadAdminPanel;}
- else{b.textContent="Entrar / Criar conta";w.classList.add("hidden");w.textContent="";}
+ const b=$("#accountButton"),w=$("#accountWelcome"),headerUser=$("#headerUser");
+ if(loggedUser){headerUser.textContent="Olá, "+loggedUser.name;b.textContent="Sair";headerUser.classList.remove("hidden");w.classList.remove("hidden");w.innerHTML="<b>Olá, "+safe(loggedUser.name)+"!</b><span>Conta de "+(loggedUser.role==="admin"?"administrador":"jogador")+"</span>"+(loggedUser.role==="admin"?"<button class='secondary' id='openAdmin'>Painel administrativo</button>":"");const a=$("#openAdmin");if(a)a.onclick=loadAdminPanel;}
+ else{headerUser.textContent="";headerUser.classList.add("hidden");b.textContent="Entrar / Criar conta";w.classList.add("hidden");w.textContent="";}
 }
 async function initAccount(){
  $("#showLogin").onclick=()=>setAuthTab("login");$("#showRegister").onclick=()=>setAuthTab("register");
