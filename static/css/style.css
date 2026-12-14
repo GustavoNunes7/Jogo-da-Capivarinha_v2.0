@@ -528,17 +528,17 @@ footer{text-align:center;padding:24px;color:#91a093;font-size:9px;letter-spacing
  position:relative;transform:none!important;filter:none!important;
 }
 .story-chapter-card:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:#79a96e}
-.story-chapter-card.scene-road:before{background:#c7a96b}
-.story-chapter-card.scene-river:before{background:#58aeb5}
-.story-chapter-card.scene-mountain:before{background:#87978a}
-.story-chapter-card.scene-valley:before{background:#83ad70}
+.story-chapter-card.story-scene-road:before{background:#c7a96b}
+.story-chapter-card.story-scene-river:before{background:#58aeb5}
+.story-chapter-card.story-scene-mountain:before{background:#87978a}
+.story-chapter-card.story-scene-valley:before{background:#83ad70}
 .story-chapter-card.is-chapter-locked{background:#fafbf8}
 .story-chapter-header{display:flex;align-items:center;gap:14px;min-width:0;margin:4px 0 14px}
 .story-chapter-art{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:16px;background:#eef5e9;font-size:31px}
-.scene-road .story-chapter-art{background:#f5f0e3}
-.scene-river .story-chapter-art{background:#e8f5f3}
-.scene-mountain .story-chapter-art{background:#eef0eb}
-.scene-valley .story-chapter-art{background:#edf5e8}
+.story-scene-road .story-chapter-art{background:#f5f0e3}
+.story-scene-river .story-chapter-art{background:#e8f5f3}
+.story-scene-mountain .story-chapter-art{background:#eef0eb}
+.story-scene-valley .story-chapter-art{background:#edf5e8}
 .story-chapter-heading{min-width:0;flex:1}
 .story-chapter-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#7c9078;font-size:9px;font-weight:900;letter-spacing:1px}
 .story-chapter-heading h2{margin:6px 0 0;font:900 20px/1.2 Nunito;color:#24583b;overflow-wrap:anywhere}
