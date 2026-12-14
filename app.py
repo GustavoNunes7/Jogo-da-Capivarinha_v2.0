@@ -115,7 +115,7 @@ def room_view(room):
         })
     return {
         "code": room["code"], "difficulty": room["difficulty"],
-        "players": players, "status": room["status"],
+        "players": players, "status": room["status"], "is_host": room.get("host_sid") == request.sid,
         "remaining": room["remaining"], "attempts": room["attempts"],
         "last_hint": room.get("last_hint", ""), "mode": room.get("mode", "dupla"),
         "winner": room.get("winner"), "player_stats": {
@@ -141,7 +141,7 @@ def create_room(data):
     limit = DIFFICULTIES[difficulty]["chances"]
     rooms[code] = {
         "code": code, "mode": mode, "difficulty": difficulty,
-        "players": {request.sid: name}, "status": "waiting",
+        "players": {request.sid: name}, "host_sid": request.sid, "status": "waiting",
         "remaining": limit, "target": random.randint(1, 100), "attempts": 0,
         "used": set(), "last_hint": "", "winner": None, "recorded": False,
         "player_stats": {request.sid: {"remaining": limit, "attempts": 0, "used": set()}}
@@ -162,9 +162,22 @@ def enter_room(data):
     room["players"][request.sid] = name
     limit = DIFFICULTIES[room["difficulty"]]["chances"]
     room["player_stats"][request.sid] = {"remaining": limit, "attempts": 0, "used": set()}
-    room["status"] = "playing"
     join_room(code)
     emit("room_joined", room_view(room))
+    emit("room_update", room_view(room), to=code)
+
+@socketio.on("start_room")
+def start_room(data):
+    data = data or {}
+    code = str(data.get("code") or "").upper().strip()
+    room = rooms.get(code)
+    if not room or request.sid != room.get("host_sid"):
+        emit("room_error", {"message": "Somente quem criou a sala pode iniciar."}); return
+    if len(room["players"]) < 2:
+        emit("room_error", {"message": "Aguardando outro jogador entrar."}); return
+    if room["status"] != "waiting":
+        emit("room_error", {"message": "Esta sala já foi iniciada."}); return
+    room["status"] = "playing"
     emit("game_start", room_view(room), to=code)
     emit("room_update", room_view(room), to=code)
 
