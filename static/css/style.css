@@ -516,3 +516,60 @@ footer{text-align:center;padding:24px;color:#91a093;font-size:9px;letter-spacing
 @media(prefers-reduced-motion:reduce){
  .race-track .track-car.car-lunge,.race-track.near .track-capy{animation:none}
 }
+
+
+/* Modo História — layout em cartões, sem trilha ou posicionamento diagonal */
+#chapterMap.story-trail{max-width:1040px;width:100%;margin:0 auto 42px;display:block;overflow:visible}
+.story-chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch}
+.story-chapter-card{
+ min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:0;
+ padding:22px;border:1px solid #dfe8d9;border-radius:20px;
+ background:#fff;box-shadow:0 8px 24px #263e290d;overflow:hidden;
+ position:relative;transform:none!important;filter:none!important;
+}
+.story-chapter-card:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:#79a96e}
+.story-chapter-card.scene-road:before{background:#c7a96b}
+.story-chapter-card.scene-river:before{background:#58aeb5}
+.story-chapter-card.scene-mountain:before{background:#87978a}
+.story-chapter-card.scene-valley:before{background:#83ad70}
+.story-chapter-card.is-chapter-locked{background:#fafbf8}
+.story-chapter-header{display:flex;align-items:center;gap:14px;min-width:0;margin:4px 0 14px}
+.story-chapter-art{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:16px;background:#eef5e9;font-size:31px}
+.scene-road .story-chapter-art{background:#f5f0e3}
+.scene-river .story-chapter-art{background:#e8f5f3}
+.scene-mountain .story-chapter-art{background:#eef0eb}
+.scene-valley .story-chapter-art{background:#edf5e8}
+.story-chapter-heading{min-width:0;flex:1}
+.story-chapter-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#7c9078;font-size:9px;font-weight:900;letter-spacing:1px}
+.story-chapter-heading h2{margin:6px 0 0;font:900 20px/1.2 Nunito;color:#24583b;overflow-wrap:anywhere}
+.story-chapter-status{padding:5px 8px;border-radius:99px;font-size:8px;letter-spacing:.5px;background:#edf0e9;color:#6f796c}
+.story-chapter-status.is-done{background:#e0f1df;color:#2e7040}
+.story-chapter-status.is-active{background:#fff1c9;color:#8a6415}
+.story-chapter-description{margin:0 0 14px;min-height:58px;color:#687767;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.story-chapter-progress{height:7px;overflow:hidden;border-radius:99px;background:#edf1e9}
+.story-chapter-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#70a86e,#d0b65f);transition:width .25s}
+.story-chapter-count{margin:7px 0 14px;color:#849080;font-size:9px;font-weight:800}
+.story-phase-list{display:flex;flex-direction:column;gap:9px;margin-top:auto}
+.story-phase-item{
+ width:100%;min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:11px;
+ padding:11px 12px;border:1px solid #e5ebe1;border-radius:13px;background:#fbfcf9;
+ color:#315b3d;text-align:left;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;
+}
+.story-phase-item:not(:disabled):hover{background:#f2f8ee;border-color:#b9d2b2;transform:translateY(-1px)}
+.story-phase-item:disabled{cursor:not-allowed;opacity:.55}
+.story-phase-number{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:10px;background:#e7eee2;color:#456b49;font:900 13px Nunito}
+.story-phase-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.story-phase-copy b{font:900 11px/1.3 Nunito;overflow-wrap:anywhere}
+.story-phase-copy small{font-size:9px;color:#849080;font-weight:800}
+.story-phase-action{flex:0 0 auto;font-size:9px;font-weight:900;color:#849080}
+.story-phase-item.is-complete{background:#f0f8ee;border-color:#d4e8d0}
+.story-phase-item.is-complete .story-phase-number{background:#4c9860;color:#fff}
+.story-phase-item.is-current{background:#fff9e9;border-color:#e8d08b;box-shadow:0 3px 10px #c49b4214}
+.story-phase-item.is-current .story-phase-number{background:#e9bd51;color:#60480f}
+.story-phase-item.is-current .story-phase-action{color:#8a6415}
+@media(max-width:760px){
+ .story-chapter-grid{grid-template-columns:1fr;gap:15px}
+ .story-chapter-card{padding:18px}
+ .story-chapter-description{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){.story-phase-item{transition:none}}
