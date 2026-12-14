@@ -170,3 +170,104 @@ footer{text-align:center;padding:24px;color:#91a093;font-size:9px;letter-spacing
  .skin-placeholder{width:68px;height:68px;font-size:34px}
 }
 @media(max-width:390px){.shop-grid{grid-template-columns:1fr}}
+
+
+/* Cenario ampliado do jogo: paisagem ao fundo e pista em primeiro plano */
+.race-track{
+ height:310px;
+ border-radius:24px;
+ margin:18px 0 22px;
+ isolation:isolate;
+ background:linear-gradient(180deg,#a9d7ec 0%,#d9eddf 48%,#83b27a 49%,#5d925e 100%);
+ box-shadow:inset 0 0 45px #ffffff55,0 14px 32px #28452a18;
+}
+.track-sky{inset:0 0 34%;z-index:0;overflow:hidden}
+.track-sky:before{
+ content:"";
+ position:absolute;inset:0;
+ background:
+  radial-gradient(ellipse at 17% 25%,#fff 0 4%,transparent 4.5%),
+  radial-gradient(ellipse at 20% 23%,#fff 0 5%,transparent 5.5%),
+  radial-gradient(ellipse at 24% 26%,#fff 0 3.5%,transparent 4%),
+  radial-gradient(ellipse at 76% 18%,#fff9 0 4%,transparent 4.5%),
+  radial-gradient(ellipse at 80% 16%,#fff9 0 5%,transparent 5.5%);
+ opacity:.9;
+}
+.track-sky:after{
+ content:"";
+ position:absolute;left:-5%;right:-5%;bottom:-2px;height:56%;
+ background:linear-gradient(145deg,transparent 0 22%,#719e72 22.5% 48%,transparent 48.5%),
+            linear-gradient(35deg,transparent 0 35%,#8bb17b 35.5% 64%,transparent 64.5%);
+}
+.race-track:before{
+ content:"";
+ position:absolute;z-index:1;left:-5%;right:-5%;bottom:25%;height:38%;
+ background:radial-gradient(ellipse at 20% 100%,#477f50 0 35%,transparent 36%),
+            radial-gradient(ellipse at 78% 100%,#578b54 0 39%,transparent 40%);
+}
+.race-track:after{
+ content:"";
+ position:absolute;z-index:1;left:0;right:0;bottom:25%;height:25%;
+ background:repeating-linear-gradient(90deg,transparent 0 8%,#315f3c 8.2% 9%,transparent 9.2% 17%);
+ opacity:.28;
+}
+.track-road{z-index:2;top:auto;bottom:22px;height:104px;background:linear-gradient(180deg,#74796c,#555c52);border-top:7px solid #e9e5ca;border-bottom:7px solid #e9e5ca}
+.track-line{z-index:3;top:auto;bottom:72px;border-top:4px dashed #f8edc5}
+.track-car{z-index:5;top:auto;bottom:33px;width:174px;height:112px}
+.track-capy{z-index:5;top:auto;bottom:34px;width:126px;height:112px;right:5%}
+.track-danger-label{z-index:6;bottom:8px;color:#fff;font-size:9px;text-shadow:0 1px 3px #243329}
+.race-track.scene-forest{
+ background:linear-gradient(180deg,#9bd0e8 0%,#d6e9c6 45%,#7eae69 46%,#477b4e 100%);
+}
+.race-track.scene-forest:before{
+ background:radial-gradient(ellipse at 12% 100%,#315f3d 0 20%,transparent 20.5%),
+ radial-gradient(ellipse at 32% 100%,#477b49 0 24%,transparent 24.5%),
+ radial-gradient(ellipse at 68% 100%,#356b43 0 23%,transparent 23.5%),
+ radial-gradient(ellipse at 91% 100%,#477b49 0 25%,transparent 25.5%);
+}
+.race-track.scene-road{
+ background:linear-gradient(180deg,#9ed3ef 0%,#e8e6c8 48%,#a7bd82 49%,#78945e 100%);
+}
+.race-track.scene-road:before{
+ background:linear-gradient(165deg,transparent 0 45%,#c5b98e 45.5% 53%,transparent 53.5%),
+ radial-gradient(ellipse at 15% 100%,#829b65 0 24%,transparent 24.5%),
+ radial-gradient(ellipse at 86% 100%,#829b65 0 25%,transparent 25.5%);
+}
+.race-track.scene-river{
+ background:linear-gradient(180deg,#9bd8eb 0%,#d7f0e9 42%,#6fc0c0 43%,#348f99 100%);
+}
+.race-track.scene-river:before{
+ left:0;right:0;bottom:25%;height:36%;
+ background:linear-gradient(165deg,transparent 0 30%,#6d9e68 30.5% 45%,transparent 45.5%),
+ linear-gradient(195deg,transparent 0 40%,#79aa70 40.5% 55%,transparent 55.5%);
+}
+.race-track.scene-mountain{
+ background:linear-gradient(180deg,#a9cce1 0%,#e5e8dc 47%,#9da995 48%,#687e68 100%);
+}
+.race-track.scene-mountain:before{
+ background:linear-gradient(135deg,transparent 0 28%,#7c8e83 28.5% 48%,transparent 48.5%),
+ linear-gradient(225deg,transparent 0 30%,#aab7a1 30.5% 54%,transparent 54.5%);
+}
+.race-track.scene-valley{
+ background:linear-gradient(180deg,#a9d9ee 0%,#e6f1d5 47%,#a9ca8c 48%,#659b62 100%);
+}
+.race-track.scene-valley:before{
+ background:radial-gradient(ellipse at 15% 100%,#80b06e 0 35%,transparent 35.5%),
+ radial-gradient(ellipse at 85% 100%,#77a967 0 38%,transparent 38.5%);
+}
+.race-track.danger{background:linear-gradient(180deg,#e7b9a4,#eacdb0 48%,#a17a68 49%,#805e50)}
+.race-track.danger .track-road{background:linear-gradient(180deg,#6f625c,#514943)}
+@media(max-width:760px){
+ .race-track{height:245px;border-radius:18px}
+ .track-road{height:82px;bottom:17px}
+ .track-line{bottom:56px}
+ .track-car{width:112px;height:78px;bottom:23px}
+ .track-capy{width:88px;height:78px;bottom:24px}
+ .race-track:before{bottom:23%;height:34%}
+ .race-track:after{bottom:23%;height:23%}
+}
+@media(max-width:390px){
+ .race-track{height:220px}
+ .track-car{width:94px;height:68px}
+ .track-capy{width:76px;height:68px}
+}
