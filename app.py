@@ -245,9 +245,21 @@ def read_player_state(con, key):
     if not row:
         con.execute("INSERT INTO player_state(player_key) VALUES(?)", (key,))
         row = con.execute("SELECT * FROM player_state WHERE player_key=?", (key,)).fetchone()
+    phases = json.loads(row["completed_phases"])
+    # Recalcula o capítulo a partir das etapas realmente concluídas.
+    # Isso corrige progresso antigo que ficou com o capítulo fora de sincronia.
+    unlocked_chapter = 1
+    for chapter_data in STORY_CHAPTERS:
+        if all("{}-{}".format(chapter_data["id"], phase) in phases
+               for phase in range(1, chapter_data["phases"] + 1)):
+            unlocked_chapter = min(chapter_data["id"] + 1, len(STORY_CHAPTERS))
+        else:
+            break
+    if row["chapter"] != unlocked_chapter:
+        con.execute("UPDATE player_state SET chapter=? WHERE player_key=?", (unlocked_chapter, key))
     return {
-        "coins": row["coins"], "xp": row["xp"], "level": row["level"],
-        "chapter": row["chapter"], "completed_phases": json.loads(row["completed_phases"]),
+        "coins": row["coins"], "xp": row["xp"], "level": max(1, 1 + row["xp"] // 200),
+        "chapter": unlocked_chapter, "completed_phases": phases,
         "inventory": json.loads(row["inventory"]), "equipped": row["equipped"],
         "achievements": json.loads(row["achievements"])
     }
