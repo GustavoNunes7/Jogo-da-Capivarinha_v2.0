@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 130" role="img" aria-label="Capivarinha Gamer">
+<ellipse cx="89" cy="112" rx="59" ry="8" fill="#324b34" opacity=".14"/>
+<path d="M32 80 Q27 55 49 48 Q65 35 100 43 Q128 45 143 67 Q151 79 142 97 Q132 111 94 108 L55 107 Q31 103 32 80Z" fill="#a96f42" stroke="#6b4b35" stroke-width="3"/>
+<path d="M52 80 Q80 59 119 72 Q133 79 131 94 Q111 106 78 101 Q55 99 52 80Z" fill="#d99a63" opacity=".82"/>
+<path d="M45 53 Q35 40 43 29 Q58 24 67 44Z" fill="#a96f42" stroke="#6b4b35" stroke-width="3"/><path d="M49 34 Q44 28 50 25 Q58 27 57 37Z" fill="#e7b0a0"/>
+<path d="M117 54 Q133 39 145 50 Q154 61 146 75 L130 79Z" fill="#a96f42" stroke="#6b4b35" stroke-width="3"/>
+<ellipse cx="147" cy="72" rx="12" ry="9" fill="#d99a63" stroke="#6b4b35" stroke-width="2"/><circle cx="134" cy="59" r="3.8" fill="#211d19"/><circle cx="135" cy="58" r="1.2" fill="#fff"/>
+<path d="M140 80 Q146 84 151 80" fill="none" stroke="#6b4b35" stroke-width="2" stroke-linecap="round"/>
+<path d="M55 100 L53 113 M76 103 L75 114 M119 101 L120 113 M137 96 L140 108" stroke="#6b4b35" stroke-width="6" stroke-linecap="round"/>
+<path d="M65 34 Q87 23 111 35 L106 48 L69 48Z" fill="#303f62"/><path d="M69 41 L83 41 M76 34 L76 48" stroke="#75e1d0" stroke-width="3"/><rect x="125" y="87" width="22" height="13" rx="4" fill="#343b59"/><circle cx="132" cy="93" r="2" fill="#f2d56b"/><circle cx="140" cy="93" r="2" fill="#ee8290"/></svg>
