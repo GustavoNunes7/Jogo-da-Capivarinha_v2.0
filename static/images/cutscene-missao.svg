@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" role="img" aria-labelledby="title desc">
+<title id="title">A missão inesperada da Capivarinha</title>
+<desc id="desc">Uma capivarinha exploradora encontra pegadas misteriosas perto de sua toca em uma floresta iluminada pelo sol.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9bd4e8"/><stop offset="1" stop-color="#e5edc8"/></linearGradient>
+ <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#91b878"/><stop offset="1" stop-color="#496e4b"/></linearGradient>
+ <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#bd8956"/><stop offset="1" stop-color="#855632"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1400" height="900" fill="url(#sky)"/>
+<circle cx="1120" cy="150" r="82" fill="#ffe6a0"/>
+<g fill="#fff" opacity=".7"><ellipse cx="260" cy="160" rx="105" ry="27"/><ellipse cx="320" cy="145" rx="55" ry="35"/><ellipse cx="850" cy="215" rx="115" ry="25"/></g>
+<path d="M0 480 Q180 330 390 470 T820 440 T1400 420 V900 H0Z" fill="#79a96e"/>
+<path d="M0 590 Q240 420 470 570 T950 540 T1400 560 V900 H0Z" fill="url(#ground)"/>
+<g fill="#315c3d"><path d="M90 520l80-270 80 270z"/><path d="M210 535l95-320 95 320z"/><path d="M1110 530l95-310 95 310z"/><path d="M1220 540l80-270 80 270z"/></g>
+<g fill="#477d4e"><circle cx="170" cy="275" r="95"/><circle cx="300" cy="235" r="110"/><circle cx="1190" cy="260" r="115"/><circle cx="1310" cy="300" r="90"/></g>
+<ellipse cx="700" cy="770" rx="280" ry="42" fill="#24452e" opacity=".35" filter="url(#shadow)"/>
+<!-- toca -->
+<path d="M170 690 Q250 490 440 690Z" fill="#6b4b31"/><path d="M225 690 Q270 570 385 690Z" fill="#302b25"/><path d="M170 690h270" stroke="#d0aa72" stroke-width="18" stroke-linecap="round"/>
+<!-- capivara -->
+<g transform="translate(520 405)">
+ <ellipse cx="220" cy="260" rx="205" ry="155" fill="url(#fur)"/>
+ <ellipse cx="345" cy="160" rx="145" ry="118" fill="url(#fur)"/>
+ <ellipse cx="455" cy="195" rx="82" ry="58" fill="#9b6840"/>
+ <ellipse cx="493" cy="190" rx="22" ry="15" fill="#30251d"/>
+ <circle cx="365" cy="130" r="13" fill="#241c17"/>
+ <ellipse cx="325" cy="65" rx="30" ry="40" fill="#855632"/><ellipse cx="325" cy="65" rx="14" ry="23" fill="#d59b78"/>
+ <path d="M105 350v72m225-67v67" stroke="#70472d" stroke-width="38" stroke-linecap="round"/>
+ <path d="M160 245q90 35 175 0" fill="none" stroke="#d8ad7d" stroke-width="12" opacity=".45"/>
+ <path d="M420 235q22 22 48 0" fill="none" stroke="#4a3022" stroke-width="7" stroke-linecap="round"/>
+</g>
+<!-- pegadas misteriosas -->
+<g fill="#e8d4aa" opacity=".95"><ellipse cx="1020" cy="680" rx="18" ry="27" transform="rotate(-25 1020 680)"/><circle cx="995" cy="647" r="10"/><circle cx="1018" cy="638" r="10"/><circle cx="1042" cy="647" r="10"/><ellipse cx="1110" cy="755" rx="18" ry="27" transform="rotate(-25 1110 755)"/><circle cx="1085" cy="722" r="10"/><circle cx="1108" cy="713" r="10"/><circle cx="1132" cy="722" r="10"/></g>
+<g fill="#fff1c8" opacity=".8"><circle cx="560" cy="300" r="8"/><circle cx="900" cy="390" r="6"/><circle cx="470" cy="520" r="5"/></g>
+</svg>
