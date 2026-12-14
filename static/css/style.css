@@ -932,6 +932,20 @@ body.dark-mode .online-card select,body.dark-mode .online-card input{background:
 body.dark-mode .race-track.scene-road.near,
 body.dark-mode .race-track.scene-road.danger{filter:saturate(1.15) brightness(.82)}
 
-/* No online Versus, the car passes and the gravestone remains on the track. */
-#game .race-track.online-defeated .track-car{left:84%!important;transition:left .85s cubic-bezier(.2,.8,.2,1)}
-#game .race-track.online-defeated .track-capy{right:5%;transform:translateY(7px);filter:drop-shadow(0 2px 2px #0005);animation:none}
+/* No online Versus, the car completes its pass and the equipped gravestone
+   stays exactly where the Capivarinha was standing. */
+#game .race-track.online-defeated .track-car{
+  left:120%!important;opacity:0;animation:none!important;
+  transition:left .9s cubic-bezier(.2,.8,.2,1),opacity .18s ease .9s;
+}
+#game .race-track.online-defeated .track-capy{
+  left:auto;right:14%;bottom:20px;top:auto;
+  width:82px;height:68px;transform:none;opacity:1;
+  filter:drop-shadow(0 2px 2px #0005);animation:none!important;
+}
+@media(max-width:760px){
+  #game .race-track.online-defeated .track-capy{right:9%;bottom:15px;width:66px;height:58px}
+}
+@media(max-width:390px){
+  #game .race-track.online-defeated .track-capy{right:5%;width:58px;height:54px}
+}
