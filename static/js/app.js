@@ -150,7 +150,7 @@ function connect(){
   $("#hintBox").className="hint-box "+(d.hint==="menor"?"hint-high":"hint-low");
   $("#hintBox").textContent=(d.hint==="menor"?"⬇️ O número secreto é MENOR.":"⬆️ O número secreto é MAIOR.")+" Palpite de "+d.player+".";
   if(d.mode==="versus"&&d.player===player&&d.player_out)$("#hintBox").textContent="⏳ Suas chances acabaram. Aguarde o adversário.";
-  moveCar();
+  if(!(d.mode==="versus"&&d.player===player&&d.player_out))moveCar();
  });
 }
 
