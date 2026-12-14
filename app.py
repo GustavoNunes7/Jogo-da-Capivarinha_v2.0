@@ -12,10 +12,10 @@ DB_PATH = Path(__file__).with_name("capivarinha.db")
 
 # O nível Normal preserva as três chances do jogo original.
 DIFFICULTIES = {
-    "muito-facil": {"label": "Muito Fácil", "chances": 10},
-    "facil": {"label": "Fácil", "chances": 7},
-    "normal": {"label": "Normal", "chances": 3},
-    "dificil": {"label": "Difícil", "chances": 2},
+    "muito-facil": {"label": "Muito Fácil", "chances": 20},
+    "facil": {"label": "Fácil", "chances": 12},
+    "normal": {"label": "Normal", "chances": 7},
+    "dificil": {"label": "Difícil", "chances": 3},
     "muito-dificil": {"label": "Muito Difícil", "chances": 1},
 }
 rooms = {}
