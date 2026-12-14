@@ -875,3 +875,17 @@ footer{text-align:center;padding:24px;color:#91a093;font-size:9px;letter-spacing
  #game .race-track.scene-road .track-capy{right:5%;width:58px}
  #game .race-track.scene-road .track-danger-label{font-size:7px}
 }
+
+
+/* Preferência de tema escuro */
+body.dark-mode{--bg:#111b16;--ink:#e7efe7;--green:#8ac69b;--green2:#75bd88;--muted:#a2b3a5;--line:#2d4034;--cream:#1a2920;color-scheme:dark}
+body.dark-mode .records,body.dark-mode .game-panel,body.dark-mode .counter,body.dark-mode .settings-panel,body.dark-mode .online-card,body.dark-mode .profile-strip,body.dark-mode .auth-card,body.dark-mode .level{background:#1b2a21;color:var(--ink);border-color:var(--line)}
+body.dark-mode input,body.dark-mode select,body.dark-mode textarea{background:#142019;color:var(--ink);border-color:#405747}
+body.dark-mode .secondary,body.dark-mode .pills span{background:#294333;color:#d7eadb}
+body.dark-mode .hero-copy h1,body.dark-mode .center h1,body.dark-mode .game-head h1{color:#e7efe7}
+body.dark-mode .record-row{border-color:#2d4034}
+body.dark-mode .race-track{border-color:#68433e}
+#game .race-track{transition:background .45s ease,filter .45s ease}
+#game .race-track.approaching{filter:saturate(calc(1 + var(--danger-level,0)*.65))}
+#game .race-track.near{background:linear-gradient(180deg,#f4c7bd 0%,#e99b8e 43%,#a65d56 44%,#85423e 100%);box-shadow:inset 0 0 0 2px #d94b43, inset 0 0 48px rgba(190,25,25,calc(var(--danger-level,0)*.35))}
+#game .race-track.danger{background:linear-gradient(180deg,#f4aaa2 0%,#df756e 43%,#8c3535 44%,#672626 100%);box-shadow:inset 0 0 0 3px #d52e2e,0 0 24px #d52e2e55}
