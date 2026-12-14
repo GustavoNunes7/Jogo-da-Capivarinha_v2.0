@@ -247,6 +247,47 @@ def room_guess(data):
         socketio.emit("room_guess_result", payload, to=sid)
     broadcast_room_update(room)
 
+@socketio.on("rematch_confirm")
+def rematch_confirm(data):
+    data = data or {}
+    code = str(data.get("code") or "").upper().strip()
+    room = rooms.get(code)
+    if not room or room.get("status") not in ("won", "lost") or request.sid not in room["players"]:
+        emit("room_error", {"message": "Esta sala não está aguardando uma revanche."}); return
+    if request.sid == room.get("host_sid"):
+        mode = data.get("mode", room.get("mode", "dupla"))
+        if mode not in ("dupla", "versus"):
+            emit("room_error", {"message": "Modo inválido."}); return
+        room["rematch_mode"] = mode
+    room.setdefault("rematch_confirmations", set()).add(request.sid)
+    for sid in list(room["players"]):
+        socketio.emit("rematch_update", {
+            "confirmed": [room["players"][x] for x in room["rematch_confirmations"] if x in room["players"]],
+            "total": len(room["players"]),
+            "mode": room.get("rematch_mode", room.get("mode", "dupla")),
+            "is_host": sid == room.get("host_sid")
+        }, to=sid)
+    if len(room["rematch_confirmations"]) == 2:
+        mode = room.get("rematch_mode", room.get("mode", "dupla"))
+        room["mode"] = mode
+        room["status"] = "playing"
+        room["target"] = random.randint(1, 100)
+        room["remaining"] = DIFFICULTIES[room["difficulty"]]["chances"]
+        room["attempts"] = 0
+        room["used"] = set()
+        room["last_hint"] = ""
+        room["winner"] = None
+        room["recorded"] = False
+        room["current_turn"] = room.get("host_sid")
+        room["player_stats"] = {
+            sid: {"remaining": room["remaining"], "attempts": 0, "used": set()}
+            for sid in room["players"]
+        }
+        room["rematch_confirmations"] = set()
+        room.pop("rematch_mode", None)
+        for sid in list(room["players"]):
+            socketio.emit("rematch_started", room_view(room, sid), to=sid)
+
 @socketio.on("disconnect")
 def disconnect():
     for code, room in list(rooms.items()):
@@ -257,8 +298,8 @@ def disconnect():
                 rooms.pop(code, None)
             else:
                 room["status"] = "waiting"
+                socketio.emit("room_partner_left", {"message": "O outro jogador saiu da sala."}, to=next(iter(room["players"])))
                 emit("room_update", room_view(room), to=code)
-                emit("room_error", {"message": "O outro jogador saiu da sala."}, to=code)
             break
 
 ITEMS = {
