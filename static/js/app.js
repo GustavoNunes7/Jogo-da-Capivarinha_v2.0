@@ -10,7 +10,7 @@ function tone(freq,duration=.16,type="sine",volume=.12,delay=0){if(!audioContext
 function startMusic(){audioReady();if(!audioContext||!audio.music||musicTimer)return;function play(){if(!audio.music)return;const n=melody[musicStep++%melody.length];tone(n,.34,"triangle",.075);if(musicStep%4===0)tone(n/2,.5,"sine",.035);musicTimer=setTimeout(()=>{musicTimer=null;play()},410)}play()}
 function stopMusic(){if(musicTimer)clearTimeout(musicTimer);musicTimer=null}
 function sound(k){if(!audio.sfx)return;audioReady();if(k==="guess")tone(660,.09,"sine",.1);if(k==="high"){tone(520,.12,"triangle",.12);tone(410,.18,"triangle",.1,.12)}if(k==="low"){tone(390,.12,"triangle",.12);tone(330,.18,"triangle",.1,.12)}if(k==="danger"){tone(180,.25,"sawtooth",.12);tone(150,.28,"sawtooth",.1,.28)}if(k==="win")[523,659,784,1046].forEach((n,i)=>tone(n,.35,"triangle",.14,i*.13));if(k==="lose")[330,262,196].forEach((n,i)=>tone(n,.42,"sine",.12,i*.2))}
-function syncSettings(){$("#musicToggle").checked=audio.music;$("#sfxToggle").checked=audio.sfx;$("#volumeControl").value=Math.round(audio.volume*100);$("#volumeValue").textContent=Math.round(audio.volume*100)+"%"}
+function syncSettings(){$("#darkModeToggle").checked=document.body.classList.contains("dark-mode");$("#musicToggle").checked=audio.music;$("#sfxToggle").checked=audio.sfx;$("#volumeControl").value=Math.round(audio.volume*100);$("#volumeValue").textContent=Math.round(audio.volume*100)+"%"}
 function screen(id){screens.forEach(s=>$("#"+s).classList.toggle("active",s===id));window.scrollTo({top:0,behavior:"smooth"})}
 function notify(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.classList.remove("show"),2600)}
 function safe(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -26,6 +26,8 @@ $("#toHome").onclick=()=>{if(socket)socket.disconnect();socket=null;onlineMode=f
 $("#refresh").onclick=loadRecords;
 $("#settingsOpen").onclick=()=>{$("#settingsBackdrop").classList.remove("hidden");syncSettings()};
 $("#settingsClose").onclick=()=>$("#settingsBackdrop").classList.add("hidden");
+$("#darkModeToggle").onchange=e=>{document.body.classList.toggle("dark-mode",e.target.checked);try{localStorage.setItem("capy-dark-mode",e.target.checked?"1":"0")}catch(err){}};
+try{document.body.classList.toggle("dark-mode",localStorage.getItem("capy-dark-mode")==="1")}catch(err){}
 $("#settingsBackdrop").addEventListener("click",e=>{if(e.target.id==="settingsBackdrop")$("#settingsBackdrop").classList.add("hidden")});
 $("#musicToggle").onchange=e=>{audio.music=e.target.checked;if(audio.music)startMusic();else stopMusic()};
 $("#sfxToggle").onchange=e=>{audio.sfx=e.target.checked;if(audio.sfx)sound("guess")};
