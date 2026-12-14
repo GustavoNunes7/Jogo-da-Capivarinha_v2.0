@@ -122,7 +122,7 @@ function connect(){
     $("#remaining").textContent=d.player_remaining;$("#attemptLabel").textContent=d.attempts+" palpite(s) seus";
     if(d.player_out){$("#guessInput").disabled=true;$("#guessButton").disabled=true;$("#message").textContent="Você ficou sem chances. Aguardando o adversário terminar…";const grave=$("#trackCapy");grave.onerror=()=>{grave.onerror=null;grave.src="/static/icons/morte.png"};grave.src=equippedDeathImage();grave.alt="Lápide da Capivarinha";grave.classList.remove("capy-alarm","saved");$("#raceTrack").classList.add("online-defeated","danger","near");$("#trackCar").classList.remove("car-lunge");$("#trackCar").style.left="84%";$("#encouragement").textContent="O carro passou. A lápide ficou no lugar da Capivarinha. Aguarde o resultado da partida."}
     else{$("#guessInput").disabled=false;$("#guessButton").disabled=false;$("#message").textContent="Sua vez! Continue tentando."}
-   }else{$("#message").textContent=d.player+" tentou "+d.value+". "+(d.player_out?"Esgotou as chances!":(d.hint==="menor"?"O segredo é menor.":"O segredo é maior."))}
+   }else{$("#message").textContent="O adversário fez uma tentativa.";}
   }else{
    game.remaining=d.remaining;game.attempts=d.attempts;game.used.push(d.value);
    $("#remaining").textContent=d.remaining;$("#attemptLabel").textContent=d.attempts+" palpite(s) compartilhados";
