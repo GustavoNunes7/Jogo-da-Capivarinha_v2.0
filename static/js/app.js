@@ -116,8 +116,12 @@ function connect(){
  socket.on("room_guess_result",d=>{
   if(!game||game.done)return;
   if(d.mode==="versus"){
-   if(d.player===player){game.remaining=d.remaining;game.attempts=d.attempts;game.used.push(d.value);$("#remaining").textContent=d.remaining;$("#attemptLabel").textContent=d.attempts+" de você"}
-   $("#message").textContent=d.player+" tentou "+d.value+". "+(d.hint==="menor"?"O segredo é menor.":"O segredo é maior.");
+   if(d.player===player){
+    game.remaining=d.player_remaining;game.attempts=d.attempts;game.used.push(d.value);
+    $("#remaining").textContent=d.player_remaining;$("#attemptLabel").textContent=d.attempts+" palpite(s) seus";
+    if(d.player_out){$("#guessInput").disabled=true;$("#guessButton").disabled=true;$("#message").textContent="Você ficou sem chances. Aguardando o adversário terminar…"}
+    else{$("#guessInput").disabled=false;$("#guessButton").disabled=false;$("#message").textContent="Sua vez! Continue tentando."}
+   }else{$("#message").textContent=d.player+" tentou "+d.value+". "+(d.player_out?"Esgotou as chances!":(d.hint==="menor"?"O segredo é menor.":"O segredo é maior."))}
   }else{
    game.remaining=d.remaining;game.attempts=d.attempts;game.used.push(d.value);
    $("#remaining").textContent=d.remaining;$("#attemptLabel").textContent=d.attempts+" palpite(s) compartilhados";
@@ -134,7 +138,8 @@ function connect(){
   }
   sound(d.hint);
   $("#hintBox").className="hint-box "+(d.hint==="menor"?"hint-high":"hint-low");
-  $("#hintBox").textContent=(d.hint==="menor"?"⬇️ O número secreto é MENOR.":"⬆️ O número secreto é MAIOR.")+(d.mode==="versus"?" Palpite de "+d.player+".":" Palpite de "+d.player+".");
+  $("#hintBox").textContent=(d.hint==="menor"?"⬇️ O número secreto é MENOR.":"⬆️ O número secreto é MAIOR.")+" Palpite de "+d.player+".";
+  if(d.mode==="versus"&&d.player===player&&d.player_out)$("#hintBox").textContent="⏳ Suas chances acabaram. Aguarde o adversário.";
   moveCar();
  });
 }
