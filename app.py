@@ -42,6 +42,13 @@ def init_db():
         record_columns = {row["name"] for row in con.execute("PRAGMA table_info(records)")}
         if "user_id" not in record_columns:
             con.execute("ALTER TABLE records ADD COLUMN user_id INTEGER")
+        con.execute("""CREATE TABLE IF NOT EXISTS story_saves (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+            slot INTEGER NOT NULL CHECK(slot BETWEEN 1 AND 3),
+            name TEXT NOT NULL DEFAULT 'Minha aventura',
+            completed_phases TEXT NOT NULL DEFAULT '[]',
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(user_id,slot)
+        )""")
         con.execute("""CREATE TABLE IF NOT EXISTS player_state (
             player_key TEXT PRIMARY KEY,
             coins INTEGER NOT NULL DEFAULT 0,
@@ -263,6 +270,41 @@ def read_player_state(con, key):
         "inventory": json.loads(row["inventory"]), "equipped": row["equipped"],
         "achievements": json.loads(row["achievements"])
     }
+
+@app.get("/api/story-saves")
+def get_story_saves():
+    import json
+    user=current_user()
+    if not user: return jsonify(error="Entre na sua conta."),401
+    with connection() as con:
+        rows=con.execute("SELECT slot,name,completed_phases,updated_at FROM story_saves WHERE user_id=? ORDER BY slot",(user["id"],)).fetchall()
+    return jsonify([{"slot":r["slot"],"name":r["name"],"completed_phases":json.loads(r["completed_phases"]),"updated_at":r["updated_at"]} for r in rows])
+
+@app.post("/api/story-saves")
+def put_story_save():
+    import json
+    user=current_user()
+    if not user: return jsonify(error="Entre na sua conta."),401
+    d=request.get_json(silent=True) or {}
+    try: slot=int(d.get("slot"))
+    except (TypeError,ValueError): return jsonify(error="Save inválido."),400
+    phases=d.get("completed_phases",[])
+    valid={f"{c}-{p}" for c in range(1,6) for p in range(1,4)}
+    if slot not in (1,2,3) or not isinstance(phases,list) or len(phases)>15 or any(x not in valid for x in phases): return jsonify(error="Dados do save inválidos."),400
+    name=str(d.get("name") or "Minha aventura").strip()[:32] or "Minha aventura"
+    with connection() as con:
+        con.execute("""INSERT INTO story_saves(user_id,slot,name,completed_phases,updated_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP)
+        ON CONFLICT(user_id,slot) DO UPDATE SET name=excluded.name,completed_phases=excluded.completed_phases,updated_at=CURRENT_TIMESTAMP""",(user["id"],slot,name,json.dumps(list(dict.fromkeys(phases)))))
+        r=con.execute("SELECT slot,name,completed_phases,updated_at FROM story_saves WHERE user_id=? AND slot=?",(user["id"],slot)).fetchone()
+    return jsonify({"slot":r["slot"],"name":r["name"],"completed_phases":json.loads(r["completed_phases"]),"updated_at":r["updated_at"]})
+
+@app.delete("/api/story-saves/<int:slot>")
+def delete_story_save(slot):
+    user=current_user()
+    if not user: return jsonify(error="Entre na sua conta."),401
+    if slot not in (1,2,3): return jsonify(error="Save inválido."),400
+    with connection() as con: con.execute("DELETE FROM story_saves WHERE user_id=? AND slot=?",(user["id"],slot))
+    return jsonify(ok=True)
 
 @app.get("/api/state")
 def get_player_state():
