@@ -217,6 +217,7 @@ ITEMS = {
     "capy_gamer": {"name": "Gamer", "category": "Capivarinhas", "price": 400, "emoji": "🎮", "image": "/static/icons/capy_gamer.svg", "type": "skin"},
     "capy_aquatic": {"name": "Aquático", "category": "Capivarinhas", "price": 450, "emoji": "🌊", "image": "/static/icons/capy_aquatic.svg", "type": "skin"},
     "capy_climber": {"name": "Escaladora de Montanhas", "category": "Capivarinhas", "price": 500, "emoji": "⛰️", "image": "/static/icons/capy_climber.svg", "type": "skin"},
+    "capy_br": {"name": "Capivarinha BR", "category": "Capivarinhas", "price": 550, "emoji": "🇧🇷", "image": "/static/icons/capy_br.svg", "type": "skin"},
     "capy_golden": {"name": "Dourada", "category": "Capivarinhas", "price": 0, "emoji": "✨", "image": "/static/icons/capy_golden.svg", "type": "skin", "unlock": "story_complete"},
     "explorer_hat": {"name": "Chapéu de Explorador", "category": "Chapéus", "price": 120, "emoji": "🤠"},
     "round_glasses": {"name": "Óculos Redondos", "category": "Acessórios", "price": 90, "emoji": "🤓"},
