@@ -208,19 +208,18 @@ def disconnect():
 
 
 ITEMS = {
-    # A arte clássica usa a imagem original do jogo. As demais variantes ficam
-    # com ícones temporários até que as imagens definitivas sejam adicionadas.
-    "capy_classic": {"name": "Clássica", "category": "Capivarinhas", "price": 0, "emoji": "🐾", "image": "/static/icons/capivarinha.png", "type": "skin"},
-    "capy_explorer": {"name": "Exploradora", "category": "Capivarinhas", "price": 180, "emoji": "🧭", "type": "skin"},
-    "capy_magic": {"name": "Mágico", "category": "Capivarinhas", "price": 300, "emoji": "🎩", "type": "skin"},
-    "capy_clown": {"name": "Palhaço", "category": "Capivarinhas", "price": 280, "emoji": "🤡", "type": "skin"},
-    "capy_green": {"name": "Capivara Verde", "category": "Capivarinhas", "price": 350, "emoji": "💚", "type": "skin"},
-    "capy_forest": {"name": "Floresta", "category": "Capivarinhas", "price": 260, "emoji": "🌿", "type": "skin"},
-    "capy_gamer": {"name": "Gamer", "category": "Capivarinhas", "price": 400, "emoji": "🎮", "type": "skin"},
-    "capy_aquatic": {"name": "Aquático", "category": "Capivarinhas", "price": 450, "emoji": "🌊", "type": "skin"},
-    "capy_climber": {"name": "Escaladora de Montanhas", "category": "Capivarinhas", "price": 500, "emoji": "⛰️", "type": "skin"},
-    "capy_br": {"name": "Capivarinha BR", "category": "Capivarinhas", "price": 550, "emoji": "🇧🇷", "type": "skin"},
-    "capy_golden": {"name": "Dourada", "category": "Capivarinhas", "price": 0, "emoji": "✨", "type": "skin", "unlock": "story_complete"},
+    # Cada skin possui arte normal, desesperada e de lápide.
+    "capy_classic": {"name": "Clássica", "category": "Capivarinhas", "price": 0, "emoji": "🐾", "image": "/static/icons/capivarinha.png", "desperate_image": "/static/icons/desperada.png", "death_image": "/static/icons/morte.png", "type": "skin"},
+    "capy_explorer": {"name": "Exploradora", "category": "Capivarinhas", "price": 180, "emoji": "🧭", "image": "/static/icons/exploradora/exploradora.png", "desperate_image": "/static/icons/exploradora/exploradora_desesperada.png", "death_image": "/static/icons/exploradora/morte_exploradora.png", "type": "skin"},
+    "capy_magic": {"name": "Mágica", "category": "Capivarinhas", "price": 300, "emoji": "🎩", "image": "/static/icons/magica/magica.png", "desperate_image": "/static/icons/magica/magica_desperada.png", "death_image": "/static/icons/magica/morte_magica.png", "type": "skin"},
+    "capy_clown": {"name": "Palhaço", "category": "Capivarinhas", "price": 280, "emoji": "🤡", "image": "/static/icons/palhaça/palhaça.png", "desperate_image": "/static/icons/palhaça/palhaça_desperada.png", "death_image": "/static/icons/palhaça/morte_palhaça.png", "type": "skin"},
+    "capy_green": {"name": "Sapo", "category": "Capivarinhas", "price": 350, "emoji": "🐸", "image": "/static/icons/sapo/sapo.png", "desperate_image": "/static/icons/sapo/sapo_desperado.png", "death_image": "/static/icons/sapo/morte_sapo.png", "type": "skin"},
+    "capy_forest": {"name": "Floresta", "category": "Capivarinhas", "price": 260, "emoji": "🌿", "image": "/static/icons/floresta/floresta.png", "desperate_image": "/static/icons/floresta/floresta_desesperada.png", "death_image": "/static/icons/floresta/morte_floresta.png", "type": "skin"},
+    "capy_gamer": {"name": "Gamer", "category": "Capivarinhas", "price": 400, "emoji": "🎮", "image": "/static/icons/Gamer/gamer.png", "desperate_image": "/static/icons/Gamer/gamer_desperada.png", "death_image": "/static/icons/Gamer/morte_gamer.png", "type": "skin"},
+    "capy_aquatic": {"name": "Aquática", "category": "Capivarinhas", "price": 450, "emoji": "🌊", "image": "/static/icons/aquatica/aquatica.png", "desperate_image": "/static/icons/aquatica/aquatica_desesperada.png", "death_image": "/static/icons/aquatica/morte_aquatica.png", "type": "skin"},
+    "capy_climber": {"name": "Escaladora de Montanhas", "category": "Capivarinhas", "price": 500, "emoji": "⛰️", "image": "/static/icons/exploradora_de_montanhas/montanha.png", "desperate_image": "/static/icons/exploradora_de_montanhas/montanha_desesperada.png", "death_image": "/static/icons/exploradora_de_montanhas/morte_montanha.png", "type": "skin"},
+    "capy_br": {"name": "Brazuka", "category": "Capivarinhas", "price": 700, "emoji": "🇧🇷", "image": "/static/icons/brazuka/brazuka.png", "desperate_image": "/static/icons/brazuka/brazuka_desesperada.png", "death_image": "/static/icons/brazuka/morte_brazuka.png", "type": "skin"},
+    "capy_golden": {"name": "Dourada", "category": "Capivarinhas", "price": 0, "emoji": "✨", "image": "/static/icons/dourada/dourada.png", "desperate_image": "/static/icons/dourada/desperada_dourada.png", "death_image": "/static/icons/dourada/morte_dourada.png", "type": "skin", "unlock": "story_complete"},
     "explorer_hat": {"name": "Chapéu de Explorador", "category": "Chapéus", "price": 120, "emoji": "🤠"},
     "round_glasses": {"name": "Óculos Redondos", "category": "Acessórios", "price": 90, "emoji": "🤓"},
     "green_scarf": {"name": "Cachecol Verde", "category": "Acessórios", "price": 150, "emoji": "🧣"},
