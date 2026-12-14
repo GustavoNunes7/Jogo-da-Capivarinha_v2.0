@@ -931,3 +931,7 @@ body.dark-mode .record-row{background:#1b2a21;color:#e7efe7}
 body.dark-mode .online-card select,body.dark-mode .online-card input{background:#142019;color:#e7efe7}
 body.dark-mode .race-track.scene-road.near,
 body.dark-mode .race-track.scene-road.danger{filter:saturate(1.15) brightness(.82)}
+
+/* No online Versus, the car passes and the gravestone remains on the track. */
+#game .race-track.online-defeated .track-car{left:84%!important;transition:left .85s cubic-bezier(.2,.8,.2,1)}
+#game .race-track.online-defeated .track-capy{right:5%;transform:translateY(7px);filter:drop-shadow(0 2px 2px #0005);animation:none}
