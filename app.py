@@ -208,17 +208,19 @@ def disconnect():
 
 
 ITEMS = {
-    "capy_classic": {"name": "Clássica", "category": "Capivarinhas", "price": 0, "emoji": "🦫", "image": "/static/icons/capy_classic.svg", "type": "skin"},
-    "capy_explorer": {"name": "Exploradora", "category": "Capivarinhas", "price": 180, "emoji": "🧭", "image": "/static/icons/capy_explorer.svg", "type": "skin"},
-    "capy_magic": {"name": "Mágico", "category": "Capivarinhas", "price": 300, "emoji": "🎩", "image": "/static/icons/capy_magic.svg", "type": "skin"},
-    "capy_clown": {"name": "Palhaço", "category": "Capivarinhas", "price": 280, "emoji": "🤡", "image": "/static/icons/capy_clown.svg", "type": "skin"},
-    "capy_green": {"name": "Capivara Verde", "category": "Capivarinhas", "price": 350, "emoji": "💚", "image": "/static/icons/capy_green.svg", "type": "skin"},
-    "capy_forest": {"name": "Floresta", "category": "Capivarinhas", "price": 260, "emoji": "🌿", "image": "/static/icons/capy_forest.svg", "type": "skin"},
-    "capy_gamer": {"name": "Gamer", "category": "Capivarinhas", "price": 400, "emoji": "🎮", "image": "/static/icons/capy_gamer.svg", "type": "skin"},
-    "capy_aquatic": {"name": "Aquático", "category": "Capivarinhas", "price": 450, "emoji": "🌊", "image": "/static/icons/capy_aquatic.svg", "type": "skin"},
-    "capy_climber": {"name": "Escaladora de Montanhas", "category": "Capivarinhas", "price": 500, "emoji": "⛰️", "image": "/static/icons/capy_climber.svg", "type": "skin"},
-    "capy_br": {"name": "Capivarinha BR", "category": "Capivarinhas", "price": 550, "emoji": "🇧🇷", "image": "/static/icons/capy_br.svg", "type": "skin"},
-    "capy_golden": {"name": "Dourada", "category": "Capivarinhas", "price": 0, "emoji": "✨", "image": "/static/icons/capy_golden.svg", "type": "skin", "unlock": "story_complete"},
+    # A arte clássica usa a imagem original do jogo. As demais variantes ficam
+    # com ícones temporários até que as imagens definitivas sejam adicionadas.
+    "capy_classic": {"name": "Clássica", "category": "Capivarinhas", "price": 0, "emoji": "🐾", "image": "/static/icons/capivarinha.png", "type": "skin"},
+    "capy_explorer": {"name": "Exploradora", "category": "Capivarinhas", "price": 180, "emoji": "🧭", "type": "skin"},
+    "capy_magic": {"name": "Mágico", "category": "Capivarinhas", "price": 300, "emoji": "🎩", "type": "skin"},
+    "capy_clown": {"name": "Palhaço", "category": "Capivarinhas", "price": 280, "emoji": "🤡", "type": "skin"},
+    "capy_green": {"name": "Capivara Verde", "category": "Capivarinhas", "price": 350, "emoji": "💚", "type": "skin"},
+    "capy_forest": {"name": "Floresta", "category": "Capivarinhas", "price": 260, "emoji": "🌿", "type": "skin"},
+    "capy_gamer": {"name": "Gamer", "category": "Capivarinhas", "price": 400, "emoji": "🎮", "type": "skin"},
+    "capy_aquatic": {"name": "Aquático", "category": "Capivarinhas", "price": 450, "emoji": "🌊", "type": "skin"},
+    "capy_climber": {"name": "Escaladora de Montanhas", "category": "Capivarinhas", "price": 500, "emoji": "⛰️", "type": "skin"},
+    "capy_br": {"name": "Capivarinha BR", "category": "Capivarinhas", "price": 550, "emoji": "🇧🇷", "type": "skin"},
+    "capy_golden": {"name": "Dourada", "category": "Capivarinhas", "price": 0, "emoji": "✨", "type": "skin", "unlock": "story_complete"},
     "explorer_hat": {"name": "Chapéu de Explorador", "category": "Chapéus", "price": 120, "emoji": "🤠"},
     "round_glasses": {"name": "Óculos Redondos", "category": "Acessórios", "price": 90, "emoji": "🤓"},
     "green_scarf": {"name": "Cachecol Verde", "category": "Acessórios", "price": 150, "emoji": "🧣"},
