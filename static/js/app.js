@@ -188,13 +188,24 @@ async function adminRequest(url,method="GET",body=null){
  if(!r.ok)throw Error(d.error||"Não foi possível concluir a operação.");
  return d;
 }
+function adminDialog({title,description="",fields=[],confirmText="Salvar",danger=false,info=null}){
+ return new Promise(resolve=>{
+  const overlay=document.createElement("div");overlay.className="admin-dialog-backdrop";
+  const fieldHtml=fields.map(f=>{const value=safe(f.value??"");if(f.type==="select")return "<label>"+safe(f.label)+"<select name='"+safe(f.name)+"'>"+f.options.map(o=>"<option value='"+safe(o.value)+"' "+(String(o.value)===String(f.value)?"selected":"")+">"+safe(o.label)+"</option>").join("")+"</select></label>";return "<label>"+safe(f.label)+"<input name='"+safe(f.name)+"' type='"+(f.type||"text")+"' value='"+value+"' "+(f.min!==undefined?"min='"+f.min+"'":"")+" "+(f.max!==undefined?"max='"+f.max+"'":"")+" required></label>"}).join("");
+  overlay.innerHTML="<section class='admin-dialog' role='dialog' aria-modal='true'><button class='admin-dialog-x' type='button' aria-label='Fechar'>×</button><span class='eyebrow'>PAINEL ADMINISTRATIVO</span><h2>"+safe(title)+"</h2><p>"+safe(description)+"</p>"+(info?"<div class='admin-dialog-info'>"+safe(info)+"</div>":"")+"<form class='admin-dialog-form'>"+fieldHtml+"<div class='admin-dialog-actions'><button type='button' class='secondary admin-cancel'>Cancelar</button><button type='submit' class='"+(danger?"admin-danger":"primary")+"'>"+safe(confirmText)+"</button></div></form></section>";
+  document.body.appendChild(overlay);const close=value=>{overlay.remove();resolve(value)};
+  overlay.addEventListener("click",e=>{if(e.target===overlay||e.target.closest(".admin-dialog-x")||e.target.closest(".admin-cancel"))close(null)});
+  overlay.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget).entries());close(data)});
+  const first=overlay.querySelector("input,select");if(first)first.focus();
+ });
+}
 async function loadAdminPanel(){
  if(!loggedUser||loggedUser.role!=="admin")return;
  try{
   const [summary,players,games]=await Promise.all([adminRequest("/api/admin/summary"),adminRequest("/api/admin/players"),adminRequest("/api/admin/games")]);
   $("#adminSummary").innerHTML="<article><b>"+summary.total_users+"</b><span>Contas</span></article><article><b>"+summary.players+"</b><span>Jogadores</span></article><article><b>"+summary.admins+"</b><span>Administradores</span></article><article><b>"+summary.games+"</b><span>Partidas</span></article>";
-  $("#adminPlayers").innerHTML=players.players.map(u=>"<article class='admin-player'><div><b>"+safe(u.name)+"</b><span>"+safe(u.email)+"</span><small>"+(u.role==="admin"?"Administrador":"Jogador")+" · "+(u.is_active?"Ativa":"Bloqueada")+" · "+safe(u.created_at)+"</small></div><div class='admin-actions'><button data-admin-edit='"+u.id+"'>Editar dados</button><button data-admin-state='"+u.id+"'>Progresso / histórico</button><button data-admin-toggle='"+u.id+"' data-active='"+(u.is_active?"1":"0")+"'>"+(u.is_active?"Bloquear":"Desbloquear")+"</button><button data-admin-delete='"+u.id+"'>Excluir conta</button></div></article>").join("")||"<p>Nenhuma conta cadastrada.</p>";
-  $("#adminGames").innerHTML=games.games.map(g=>"<article class='admin-game'><div><b>#"+g.id+" · "+safe(g.player)+"</b><span>"+safe(g.difficulty)+" · "+safe(g.result)+" · "+g.attempts+" palpites</span><small>"+safe(g.created_at)+"</small></div><button data-game-delete='"+g.id+"'>Excluir partida</button></article>").join("")||"<p>Nenhuma partida registrada.</p>";
+  $("#adminPlayers").innerHTML=players.players.map(u=>"<article class='admin-player'><div class='admin-player-info'><b>"+safe(u.name)+"</b><span>"+safe(u.email)+"</span><small>"+(u.role==="admin"?"Administrador":"Jogador")+" · "+(u.is_active?"Ativa":"Bloqueada")+" · "+safe(u.created_at)+"</small></div><div class='admin-actions'><button class='admin-btn' data-admin-edit='"+u.id+"'>Editar dados</button><button class='admin-btn' data-admin-state='"+u.id+"'>Progresso / histórico</button><button class='admin-btn "+(u.is_active?"admin-btn-warn":"admin-btn-good")+"' data-admin-toggle='"+u.id+"'>"+(u.is_active?"Bloquear":"Desbloquear")+"</button><button class='admin-btn admin-btn-danger' data-admin-delete='"+u.id+"'>Excluir conta</button></div></article>").join("")||"<p class='admin-empty'>Nenhuma conta cadastrada.</p>";
+  $("#adminGames").innerHTML=games.games.map(g=>"<article class='admin-game'><div><b>#"+g.id+" · "+safe(g.player)+"</b><span>"+safe(g.difficulty)+" · "+safe(g.result)+" · "+g.attempts+" palpites</span><small>"+safe(g.created_at)+"</small></div><button class='admin-btn admin-btn-danger' data-game-delete='"+g.id+"'>Excluir partida</button></article>").join("")||"<p class='admin-empty'>Nenhuma partida registrada.</p>";
   screen("admin");
  }catch(e){notify(e.message);}
 }
@@ -205,29 +216,37 @@ $("#adminPlayers").addEventListener("click",async e=>{
  try{
   if(b.dataset.adminEdit){
    const d=await adminRequest("/api/admin/players/"+id+"/state"),u=d.player;
-   const name=prompt("Nome:",u.name);if(name===null)return;
-   const email=prompt("E-mail:",u.email);if(email===null)return;
-   const role=prompt("Perfil: player ou admin",u.role);if(role===null)return;
-   if(!["player","admin"].includes(role.trim()))throw Error("Perfil inválido.");
-   const is_active=confirm("Conta ativa? OK para ativa; Cancelar para bloqueada.");
-   await adminRequest("/api/admin/players/"+id,"PATCH",{name,email,role:role.trim(),is_active});
-   notify("Conta atualizada.");
+   const values=await adminDialog({title:"Editar jogador",description:"Atualize os dados e as permissões desta conta.",fields:[
+    {name:"name",label:"Nome",value:u.name},{name:"email",label:"E-mail",type:"email",value:u.email},
+    {name:"role",label:"Tipo de conta",type:"select",value:u.role,options:[{value:"player",label:"Jogador"},{value:"admin",label:"Administrador"}]},
+    {name:"is_active",label:"Status da conta",type:"select",value:String(u.is_active),options:[{value:"1",label:"Ativa"},{value:"0",label:"Bloqueada"}]}
+   ]});
+   if(!values)return;
+   await adminRequest("/api/admin/players/"+id,"PATCH",{name:values.name,email:values.email,role:values.role,is_active:values.is_active==="1"});
+   notify("Dados da conta atualizados.");
   }else if(b.dataset.adminToggle){
-   const d=await adminRequest("/api/admin/players/"+id+"/state"),u=d.player;
-   await adminRequest("/api/admin/players/"+id,"PATCH",{name:u.name,email:u.email,role:u.role,is_active:b.dataset.active!=="1"});
-   notify("Status da conta atualizado.");
+   const d=await adminRequest("/api/admin/players/"+id+"/state"),u=d.player,active=!u.is_active;
+   const ok=await adminDialog({title:active?"Desbloquear conta?":"Bloquear conta?",description:active?"O jogador poderá entrar novamente no jogo.":"O jogador perderá o acesso até ser desbloqueado.",confirmText:active?"Desbloquear":"Bloquear",danger:!active,fields:[]});
+   if(ok===null)return;
+   await adminRequest("/api/admin/players/"+id,"PATCH",{name:u.name,email:u.email,role:u.role,is_active:active});
+   notify(active?"Conta desbloqueada.":"Conta bloqueada.");
   }else if(b.dataset.adminDelete){
-   if(!confirm("Excluir a conta e o progresso associado?"))return;
+   const ok=await adminDialog({title:"Excluir conta permanentemente?",description:"Essa ação remove a conta e o progresso associado. Não poderá ser desfeita.",confirmText:"Excluir conta",danger:true,fields:[]});
+   if(ok===null)return;
    await adminRequest("/api/admin/players/"+id,"DELETE");notify("Conta excluída.");
   }else if(b.dataset.adminState){
    const d=await adminRequest("/api/admin/players/"+id+"/state"),st=d.state;
-   const coins=prompt("Capicoins:",st.coins);if(coins===null)return;
-   const xp=prompt("XP:",st.xp);if(xp===null)return;
-   const chapter=prompt("Capítulo (1 a 5):",st.chapter);if(chapter===null)return;
-   const phases=prompt("Fases concluídas separadas por vírgula (ex.: 1-1,1-2):",st.completed_phases.join(","));if(phases===null)return;
-   await adminRequest("/api/admin/players/"+id+"/state","PUT",{coins:Number(coins),xp:Number(xp),chapter:Number(chapter),completed_phases:phases.trim()?phases.split(",").map(x=>x.trim()).filter(Boolean):[]});
-   const history=d.history.map(g=>"#"+g.id+" "+g.difficulty+" · "+g.result+" · "+g.attempts+" palpites · "+g.created_at).join("\n");
-   alert("Histórico de "+d.player.name+":\n"+(history||"Nenhuma partida vinculada."));
+   const values=await adminDialog({title:"Progresso do jogador",description:"Edite os dados de jogo. As fases devem usar o formato capítulo-etapa.",fields:[
+    {name:"coins",label:"Capicoins",type:"number",min:0,max:10000000,value:st.coins},
+    {name:"xp",label:"Experiência (XP)",type:"number",min:0,max:10000000,value:st.xp},
+    {name:"chapter",label:"Capítulo atual (1 a 5)",type:"number",min:1,max:5,value:st.chapter},
+    {name:"phases",label:"Fases concluídas",value:st.completed_phases.join(",")}
+   ]});
+   if(!values)return;
+   const phases=values.phases.trim()?values.phases.split(",").map(x=>x.trim()).filter(Boolean):[];
+   await adminRequest("/api/admin/players/"+id+"/state","PUT",{coins:Number(values.coins),xp:Number(values.xp),chapter:Number(values.chapter),completed_phases:phases});
+   const history=d.history.map(g=>"#"+g.id+" · "+g.difficulty+" · "+g.result+" · "+g.attempts+" palpites · "+g.created_at).join("\\n");
+   await adminDialog({title:"Histórico de "+d.player.name,description:"Partidas registradas nesta conta.",confirmText:"Fechar",fields:[],info:history||"Nenhuma partida vinculada."});
    notify("Progresso atualizado.");
   }
   await loadAdminPanel();
@@ -235,7 +254,8 @@ $("#adminPlayers").addEventListener("click",async e=>{
 });
 $("#adminGames").addEventListener("click",async e=>{
  const b=e.target.closest("[data-game-delete]");if(!b)return;
- if(!confirm("Excluir a partida #"+b.dataset.gameDelete+"?"))return;
+ const ok=await adminDialog({title:"Excluir partida?",description:"O registro desta partida será removido permanentemente.",confirmText:"Excluir partida",danger:true,fields:[]});
+ if(ok===null)return;
  try{await adminRequest("/api/admin/games/"+b.dataset.gameDelete,"DELETE");notify("Partida excluída.");await loadAdminPanel();}catch(err){notify(err.message);}
 });
 $("#openStory").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("story")};
