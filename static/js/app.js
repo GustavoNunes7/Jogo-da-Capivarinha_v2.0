@@ -1,8 +1,8 @@
 const $=s=>document.querySelector(s);
-const screens=["home","difficulty","game","result","online","story","shop","profile"];
+const screens=["home","difficulty","scenarios","game","result","online","story","shop","profile"];
 const chances={"muito-facil":20,"facil":12,"normal":7,"dificil":3,"muito-dificil":1};
 const names={"muito-facil":"Muito Fácil","facil":"Fácil","normal":"Normal","dificil":"Difícil","muito-dificil":"Impossível"};
-let level="normal",game=null,socket=null,roomCode=null,player="Jogador",onlineMode=false,storyPhase=null;
+let level="normal",game=null,socket=null,roomCode=null,player="Jogador",onlineMode=false,storyPhase=null,selectedScenario="classic";
 const audio={music:true,sfx:true,volume:.35};let audioContext=null,musicTimer=null,musicStep=0;
 const melody=[392,440,523.25,587.33,523.25,440,392,329.63,349.23,392,440,523.25,440,392,349.23,329.63];
 function audioReady(){if(!audioContext){const C=window.AudioContext||window.webkitAudioContext;if(C)audioContext=new C()}if(audioContext&&audioContext.state==="suspended")audioContext.resume()}
@@ -19,7 +19,7 @@ $("#brandHome").onclick=e=>{e.preventDefault();screen("home")};
 $("#playLocal").onclick=()=>{startMusic();onlineMode=false;screen("difficulty")};
 $("#openOnline").onclick=()=>{startMusic();onlineMode=true;screen("online");connect()};
 document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("selected",x===b))});
-$("#startGame").onclick=()=>{startMusic();startLocal()};
+$("#startGame").onclick=async()=>{startMusic();await loadPlayerState();renderScenarioPicker();screen("scenarios")};
 $("#guessForm").addEventListener("submit",e=>{e.preventDefault();submitGuess()});
 $("#again").onclick=()=>{onlineMode=false;screen("difficulty")};
 $("#toHome").onclick=()=>{if(socket)socket.disconnect();socket=null;onlineMode=false;screen("home")};
@@ -30,7 +30,7 @@ $("#settingsBackdrop").addEventListener("click",e=>{if(e.target.id==="settingsBa
 $("#musicToggle").onchange=e=>{audio.music=e.target.checked;if(audio.music)startMusic();else stopMusic()};
 $("#sfxToggle").onchange=e=>{audio.sfx=e.target.checked;if(audio.sfx)sound("guess")};
 $("#volumeControl").oninput=e=>{audio.volume=Number(e.target.value)/100;$("#volumeValue").textContent=e.target.value+"%"};
-function startLocal(){player="Jogador";game={level,remaining:chances[level],attempts:0,target:Math.floor(Math.random()*100)+1,used:[],done:false};resetGameUI(false);if(!storyPhase)$("#storyIntro").classList.add("hidden");screen("game");$("#guessInput").focus()}
+function startLocal(){player="Jogador";game={level,remaining:chances[level],attempts:0,target:Math.floor(Math.random()*100)+1,used:[],done:false};resetGameUI(false);const scene=storyPhase?storyLevels.find(x=>x.chapter===storyPhase.chapter&&x.phase===storyPhase.phase)?.scene:soloScenarios.find(x=>x.id===selectedScenario)?.scene||"classic";$("#raceTrack").classList.remove("scene-forest","scene-road","scene-river","scene-mountain","scene-valley");if(scene&&scene!=="classic")$("#raceTrack").classList.add("scene-"+scene);if(!storyPhase)$("#storyIntro").classList.add("hidden");screen("game");$("#guessInput").focus()}
 function resetGameUI(online){$("#modeLabel").textContent=online?"MODO ONLINE · SALA "+roomCode:"MODO SOLO";$("#difficultyLabel").textContent=names[game.level];$("#remaining").textContent=game.remaining;$("#attemptLabel").textContent="0 palpites";$("#message").textContent="A capivarinha precisa de você. Qual é seu palpite?";$("#hintBox").className="hint-box";$("#hintBox").textContent="💡 Digite um número entre 1 e 100 para começar.";$("#guessHistory").innerHTML="";$("#trackCar").style.left="5%";$("#trackCapy").src="/static/icons/capivarinha.png";$("#trackCapy").alt="Capivarinha";$("#trackCapy").classList.remove("saved");$("#resultCharacter").src="/static/icons/capivarinha.png";$("#resultCharacter").alt="Capivarinha";$("#raceTrack").classList.remove("danger","celebrate");$("#guessInput").disabled=false;$("#guessButton").disabled=false;$("#guessInput").value="";$("#onlineTurn").classList.toggle("hidden",!online);$("#encouragement").textContent="Cada palpite aproxima você do resgate."}
 function submitGuess(){if(!game||game.done)return;const input=$("#guessInput");const n=Number(input.value);if(!Number.isInteger(n)||n<1||n>100){notify("Digite um número inteiro de 1 a 100.");input.focus();return}if(game.used.includes(n)){notify("Você já tentou esse número.");input.select();return}if(onlineMode){if(!socket||!socket.connected){notify("Conexão com a sala perdida.");return}socket.emit("room_guess",{code:roomCode,value:n});input.value="";return}applyGuess(n)}
 function addHistory(n){const chip=document.createElement("span");chip.className="guess-chip";chip.textContent=n;$("#guessHistory").prepend(chip)}
@@ -111,6 +111,26 @@ function renderStory(){
   return "<section class='trail-chapter scene-"+ch.scene+" "+(chapterOpen?"":"chapter-locked")+"'><div class='trail-chapter-head'><span class='trail-art'>"+ch.emoji+"</span><div><span class='eyebrow'>CAPÍTULO "+ch.id+" · "+(chapterDone?"CONCLUÍDO":chapterOpen?"EM ANDAMENTO":"BLOQUEADO")+"</span><h2>"+ch.title+"</h2><p>"+ch.desc+"</p></div></div><div class='trail-nodes'>"+nodes+"</div></section>";
  }).join("");
  document.querySelectorAll(".trail-node.current,.trail-node.complete").forEach(b=>b.onclick=()=>startStoryPhase(Number(b.dataset.chapter),Number(b.dataset.phase)));
+}
+const soloScenarios=[
+{id:"classic",title:"Campo Clássico",emoji:"🌿",desc:"O cenário original para começar sua aventura.",unlock:0,scene:"classic"},
+{id:"forest",title:"Floresta Encantada",emoji:"🌳",desc:"Desbloqueado ao concluir o Capítulo 1.",unlock:1,scene:"forest"},
+{id:"road",title:"Estrada dos Viajantes",emoji:"🛣️",desc:"Desbloqueado ao concluir o Capítulo 2.",unlock:2,scene:"road"},
+{id:"river",title:"Rio Azul",emoji:"🌊",desc:"Desbloqueado ao concluir o Capítulo 3.",unlock:3,scene:"river"},
+{id:"mountain",title:"Serra Ventosa",emoji:"⛰️",desc:"Desbloqueado ao concluir o Capítulo 4.",unlock:4,scene:"mountain"},
+{id:"valley",title:"Vale do Novo Lar",emoji:"🏡",desc:"Desbloqueado ao concluir o Capítulo 5.",unlock:5}
+];
+function scenarioUnlocked(s){
+ if(s.unlock===0)return true;
+ return chapterData[s.unlock-1].levels.every((_,i)=>playerState.completed_phases.includes(s.unlock+"-"+(i+1)));
+}
+function renderScenarioPicker(){
+ $("#scenarioProgress").textContent="Cenários conquistados: "+soloScenarios.filter(scenarioUnlocked).length+" de "+soloScenarios.length;
+ $("#scenarioGrid").innerHTML=soloScenarios.map(s=>{
+  const unlocked=scenarioUnlocked(s),selected=selectedScenario===s.id;
+  return "<button class='scenario-card "+(unlocked?"unlocked":"locked")+(selected?" selected":"")+"' data-scenario='"+s.id+"' "+(!unlocked?"disabled":"")+"><span class='scenario-art'>"+s.emoji+"</span><b>"+s.title+"</b><small>"+(unlocked?(s.unlock===0?"Disponível desde o início":"Cenário desbloqueado"):"🔒 "+s.desc)+"</small></button>";
+ }).join("");
+ document.querySelectorAll("[data-scenario]").forEach(b=>b.onclick=()=>{selectedScenario=b.dataset.scenario;startMusic();startLocal();});
 }
 function startStoryPhase(chapter,phase){
  const entry=storyLevels.find(x=>x.chapter===chapter&&x.phase===phase);
