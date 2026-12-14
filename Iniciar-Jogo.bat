@@ -62,7 +62,7 @@ if not errorlevel 1 (echo [INFO] Jogo ja esta ativo.& start "" "%URL%"& exit /b 
 netstat -ano | findstr /R /C:":%PORT% .*LISTENING" >nul 2>&1
 if not errorlevel 1 (echo [ERRO] Porta %PORT% ocupada por outro programa.& pause& exit /b 1)
 echo [*] Iniciando servidor em outra janela do CMD...
-start "Capivarinha - Servidor" cmd /k "cd /d ""%~dp0"" && "".venv\Scripts\python.exe"" app.py"
+start "Capivarinha - Servidor" cmd /k ""%CD%\.venv\Scripts\python.exe" "%CD%\app.py""
 echo [*] Aguardando servidor...
 powershell -NoProfile -Command "$u='%URL%';for($i=0;$i -lt 40;$i++){try{$r=(Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 1).StatusCode;if($r -ge 200 -and $r -lt 500){Start-Process $u;exit 0}}catch{};Start-Sleep -Seconds 1};exit 1"
 if errorlevel 1 (echo [ERRO] Servidor nao respondeu. Consulte a janela do servidor.& pause& exit /b 1)
