@@ -208,11 +208,16 @@ def disconnect():
 
 
 ITEMS = {
-    "capy_classic": {"name": "Capivarinha Clássica", "category": "Capivarinhas", "price": 0, "emoji": "🦫", "image": "/static/icons/capy_classic.svg", "type": "skin"},
-    "capy_explorer": {"name": "Capivarinha Exploradora", "category": "Capivarinhas", "price": 180, "emoji": "🧢", "image": "/static/icons/capy_explorer.svg", "type": "skin"},
-    "capy_forest": {"name": "Capivarinha da Floresta", "category": "Capivarinhas", "price": 260, "emoji": "🌿", "image": "/static/icons/capy_forest.svg", "type": "skin"},
-    "capy_golden": {"name": "Capivarinha Dourada", "category": "Capivarinhas", "price": 600, "emoji": "✨", "image": "/static/icons/capy_golden.svg", "type": "skin"},
-    "capy_night": {"name": "Capivarinha Noturna", "category": "Capivarinhas", "price": 420, "emoji": "🌙", "image": "/static/icons/capy_night.svg", "type": "skin"},
+    "capy_classic": {"name": "Clássica", "category": "Capivarinhas", "price": 0, "emoji": "🦫", "image": "/static/icons/capy_classic.svg", "type": "skin"},
+    "capy_explorer": {"name": "Exploradora", "category": "Capivarinhas", "price": 180, "emoji": "🧭", "image": "/static/icons/capy_explorer.svg", "type": "skin"},
+    "capy_magic": {"name": "Mágico", "category": "Capivarinhas", "price": 300, "emoji": "🎩", "image": "/static/icons/capy_magic.svg", "type": "skin"},
+    "capy_clown": {"name": "Palhaço", "category": "Capivarinhas", "price": 280, "emoji": "🤡", "image": "/static/icons/capy_clown.svg", "type": "skin"},
+    "capy_green": {"name": "Capivara Verde", "category": "Capivarinhas", "price": 350, "emoji": "💚", "image": "/static/icons/capy_green.svg", "type": "skin"},
+    "capy_forest": {"name": "Floresta", "category": "Capivarinhas", "price": 260, "emoji": "🌿", "image": "/static/icons/capy_forest.svg", "type": "skin"},
+    "capy_gamer": {"name": "Gamer", "category": "Capivarinhas", "price": 400, "emoji": "🎮", "image": "/static/icons/capy_gamer.svg", "type": "skin"},
+    "capy_aquatic": {"name": "Aquático", "category": "Capivarinhas", "price": 450, "emoji": "🌊", "image": "/static/icons/capy_aquatic.svg", "type": "skin"},
+    "capy_climber": {"name": "Escaladora de Montanhas", "category": "Capivarinhas", "price": 500, "emoji": "⛰️", "image": "/static/icons/capy_climber.svg", "type": "skin"},
+    "capy_golden": {"name": "Dourada", "category": "Capivarinhas", "price": 0, "emoji": "✨", "image": "/static/icons/capy_golden.svg", "type": "skin", "unlock": "story_complete"},
     "explorer_hat": {"name": "Chapéu de Explorador", "category": "Chapéus", "price": 120, "emoji": "🤠"},
     "round_glasses": {"name": "Óculos Redondos", "category": "Acessórios", "price": 90, "emoji": "🤓"},
     "green_scarf": {"name": "Cachecol Verde", "category": "Acessórios", "price": 150, "emoji": "🧣"},
@@ -293,8 +298,8 @@ def update_player_state():
         elif action == "buy":
             item_id = data.get("item")
             item = ITEMS.get(item_id)
-            if not item or item.get("type") != "skin":
-                return jsonify(error="Item não encontrado."), 404
+            if not item or item.get("type") != "skin" or item.get("unlock"):
+                return jsonify(error="Esta capivarinha não está disponível para compra."), 403
             if item_id in inventory:
                 return jsonify(error="Você já possui este item."), 409
             if coins < item["price"]:
@@ -335,6 +340,8 @@ def update_player_state():
                     achievements.append("story_complete")
                     coins += 250
                     xp += 150
+                    if "capy_golden" not in inventory:
+                        inventory.append("capy_golden")
         else:
             return jsonify(error="Ação desconhecida."), 400
         level = 1 + xp // 200
