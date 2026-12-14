@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-const screens=["home","difficulty","scenarios","game","result","online","story","shop","profile"];
+const screens=["home","difficulty","scenarios","game","result","online","story","shop","profile","auth","admin"];
 const chances={"muito-facil":20,"facil":12,"normal":7,"dificil":3,"muito-dificil":1};
 const names={"muito-facil":"Muito Fácil","facil":"Fácil","normal":"Normal","dificil":"Difícil","muito-dificil":"Impossível"};
 let level="normal",game=null,socket=null,roomCode=null,player="Jogador",onlineMode=false,storyPhase=null,selectedScenario="classic";
@@ -48,9 +48,7 @@ $("#roomCode").addEventListener("input",e=>e.target.value=e.target.value.toUpper
 syncSettings();loadRecords();
 
 
-const PLAYER_KEY_KEY="capivarinha-player-key";
-let playerKey=localStorage.getItem(PLAYER_KEY_KEY);
-if(!playerKey){playerKey=(crypto.randomUUID?crypto.randomUUID():("capy"+Date.now()+Math.random().toString(36).slice(2)));localStorage.setItem(PLAYER_KEY_KEY,playerKey);}
+let loggedUser=null;
 let playerState={coins:0,xp:0,level:1,chapter:1,completed_phases:[],inventory:["default"],equipped:"default",achievements:[]};
 let catalog={};
 const chapterData=[
@@ -86,11 +84,13 @@ golden_crown:{name:"Coroa Dourada",category:"Visuais",price:500,emoji:"👑"},
 leaf_friend:{name:"Companheiro Folhinha",category:"Companheiros",price:350,emoji:"🐦"}
 };
 async function loadPlayerState(){
- try{const r=await fetch("/api/state?player="+encodeURIComponent(playerKey));if(!r.ok)throw Error("Não foi possível carregar o perfil.");const d=await r.json();playerState=d;catalog=d.items||fallbackItems;}
- catch(e){catalog=fallbackItems;notify("Não foi possível sincronizar o progresso com o servidor.");}
+ if(!loggedUser){catalog=fallbackItems;return;}
+ try{const r=await fetch("/api/state");const d=await r.json();if(!r.ok)throw Error(d.error||"Não foi possível carregar o perfil.");playerState=d;catalog=d.items||fallbackItems;}
+ catch(e){notify(e.message);}
 }
 async function stateAction(payload){
- const r=await fetch("/api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,player:playerKey})});
+ if(!loggedUser)throw Error("Entre na sua conta para salvar o progresso.");
+ const r=await fetch("/api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
  const d=await r.json();if(!r.ok)throw Error(d.error||"Não foi possível salvar.");playerState=d;catalog=d.items||catalog;return d;
 }
 function renderStory(){
@@ -161,7 +161,35 @@ function renderProfile(){
 async function refreshHub(){
  await loadPlayerState();renderStory();renderShop();renderProfile();
 }
-$("#openStory").onclick=async()=>{await refreshHub();screen("story")};
-$("#openShop").onclick=async()=>{await refreshHub();screen("shop")};
-$("#openProfile").onclick=async()=>{await refreshHub();screen("profile")};
-loadPlayerState();
+async function authRequest(url,data){
+ const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+ const d=await r.json();if(!r.ok)throw Error(d.error||"Não foi possível concluir.");return d;
+}
+function setAuthTab(which){const login=which==="login";$("#loginForm").classList.toggle("hidden",!login);$("#registerForm").classList.toggle("hidden",login);$("#showLogin").classList.toggle("active",login);$("#showRegister").classList.toggle("active",!login);}
+function updateAccountUI(){
+ const b=$("#accountButton"),w=$("#accountWelcome");
+ if(loggedUser){b.textContent="Sair";w.classList.remove("hidden");w.innerHTML="<b>Olá, "+safe(loggedUser.name)+"!</b><span>Conta de "+(loggedUser.role==="admin"?"administrador":"jogador")+"</span>"+(loggedUser.role==="admin"?"<button class='secondary' id='openAdmin'>Painel administrativo</button>":"");const a=$("#openAdmin");if(a)a.onclick=loadAdminPanel;}
+ else{b.textContent="Entrar / Criar conta";w.classList.add("hidden");w.textContent="";}
+}
+async function initAccount(){
+ $("#showLogin").onclick=()=>setAuthTab("login");$("#showRegister").onclick=()=>setAuthTab("register");
+ document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{const el=$("#"+b.dataset.toggle);el.type=el.type==="password"?"text":"password";});
+ $("#accountButton").onclick=async()=>{if(loggedUser){try{await authRequest("/api/auth/logout",{});loggedUser=null;playerState={coins:0,xp:0,level:1,chapter:1,completed_phases:[],inventory:["default"],equipped:"default",achievements:[]};updateAccountUI();notify("Você saiu da conta.");}catch(e){notify(e.message);}}else{setAuthTab("login");screen("auth");}};
+ $("#loginForm").onsubmit=async e=>{e.preventDefault();const f=$("#loginFeedback");f.textContent="Entrando...";try{const d=await authRequest("/api/auth/login",{email:$("#loginEmail").value,password:$("#loginPassword").value});loggedUser=d.user;await loadPlayerState();updateAccountUI();f.textContent="";screen("home");notify("Login realizado!");}catch(err){f.textContent=err.message;}};
+ $("#registerForm").onsubmit=async e=>{e.preventDefault();const f=$("#registerFeedback");if($("#registerPassword").value!==$("#registerConfirm").value){f.textContent="As senhas não coincidem.";return;}f.textContent="Criando conta...";try{const d=await authRequest("/api/auth/register",{name:$("#registerName").value,email:$("#registerEmail").value,password:$("#registerPassword").value});loggedUser=d.user;await loadPlayerState();updateAccountUI();f.textContent="";screen("home");notify("Conta criada com sucesso!");}catch(err){f.textContent=err.message;}};
+ try{const r=await fetch("/api/auth/me");const d=await r.json();loggedUser=d.user;if(loggedUser)await loadPlayerState();}catch(e){}
+ updateAccountUI();
+}
+async function requireAccount(){if(loggedUser)return true;setAuthTab("login");screen("auth");notify("Entre ou crie uma conta para acessar esse modo.");return false;}
+async function loadAdminPanel(){
+ if(!loggedUser||loggedUser.role!=="admin")return;
+ try{const [a,b]=await Promise.all([fetch("/api/admin/summary"),fetch("/api/admin/players")]);const s=await a.json(),p=await b.json();if(!a.ok||!b.ok)throw Error(s.error||p.error||"Acesso negado.");
+ $("#adminSummary").innerHTML="<article><b>"+s.total_users+"</b><span>Contas</span></article><article><b>"+s.players+"</b><span>Jogadores</span></article><article><b>"+s.admins+"</b><span>Administradores</span></article><article><b>"+s.games+"</b><span>Partidas</span></article>";
+ $("#adminPlayers").innerHTML=p.players.map(u=>"<article><b>"+safe(u.name)+"</b><span>"+safe(u.email)+"</span><small>"+safe(u.role)+" · "+safe(u.created_at)+"</small></article>").join("")||"Nenhuma conta cadastrada.";screen("admin");
+ }catch(e){notify(e.message);}
+}
+$("#openStory").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("story")};
+$("#openShop").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("shop")};
+$("#openProfile").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("profile")};
+$("#openOnline").onclick=async()=>{if(!await requireAccount())return;screen("online")};
+initAccount();
