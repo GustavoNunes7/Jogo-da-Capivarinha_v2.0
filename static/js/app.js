@@ -122,14 +122,14 @@ function connect(){
     $("#remaining").textContent=d.player_remaining;$("#attemptLabel").textContent=d.attempts+" palpite(s) seus";
     if(d.player_out){$("#guessInput").disabled=true;$("#guessButton").disabled=true;$("#message").textContent="Você ficou sem chances. Aguardando o adversário terminar…";const grave=$("#trackCapy");grave.onerror=()=>{grave.onerror=null;grave.src="/static/icons/morte.png"};grave.src=equippedDeathImage();grave.alt="Lápide da Capivarinha";grave.classList.remove("capy-alarm","saved");$("#raceTrack").classList.add("online-defeated","danger","near");$("#trackCar").classList.remove("car-lunge");$("#trackCar").style.left="84%";$("#encouragement").textContent="O carro passou. A lápide ficou no lugar da Capivarinha. Aguarde o resultado da partida."}
     else{$("#guessInput").disabled=false;$("#guessButton").disabled=false;$("#message").textContent="Sua vez! Continue tentando."}
-   }else{$("#message").textContent="O adversário fez uma tentativa.";}
+   }
   }else{
    game.remaining=d.remaining;game.attempts=d.attempts;game.used.push(d.value);
    $("#remaining").textContent=d.remaining;$("#attemptLabel").textContent=d.attempts+" palpite(s) compartilhados";
    $("#message").textContent=d.player+" tentou "+d.value+".";
    if(d.result==="continue")setOnlineTurn(d.current_turn,d.is_my_turn);
   }
-  addHistory(d.value);
+  if(d.mode!=="versus"||d.player===player)addHistory(d.value);
   if(d.result==="vitória"||d.result==="derrota"){
    game.target=d.target;game.done=false;
    const won=d.result==="vitória"&&(d.mode!=="versus"||d.winner===player);
