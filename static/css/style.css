@@ -716,3 +716,77 @@ footer{text-align:center;padding:24px;color:#91a093;font-size:9px;letter-spacing
  #game .counter strong{font-size:30px}
  #game .story-intro{padding:15px}
 }
+
+
+/* Padronização do Capítulo 2 — mesma estrutura visual das demais etapas */
+#game .story-intro,
+#game .story-intro.scene-road{
+  display:block;
+  position:relative;
+  inset:auto;
+  float:none;
+  width:100%;
+  max-width:none;
+  min-height:0;
+  height:auto;
+  margin:0 0 15px;
+  padding:18px 22px;
+  border:1px solid #d9e6d2;
+  border-radius:17px;
+  background:linear-gradient(120deg,#e7f0df,#f8f1dc);
+  color:var(--green);
+  box-sizing:border-box;
+  text-align:left;
+  writing-mode:horizontal-tb;
+  transform:none!important;
+  rotate:none!important;
+  overflow:visible;
+}
+#game .story-intro.scene-road>span,
+#game .story-intro.scene-road h2,
+#game .story-intro.scene-road p{
+  position:static;
+  display:block;
+  width:auto;
+  max-width:100%;
+  text-align:left;
+  writing-mode:horizontal-tb;
+  transform:none!important;
+  rotate:none!important;
+}
+#game .story-intro.scene-road>span{
+  margin:0;
+  font-size:9px;
+  line-height:1.4;
+  font-weight:900;
+  letter-spacing:1.5px;
+  color:#6e8c65;
+}
+#game .story-intro.scene-road h2{
+  margin:5px 0;
+  font:900 22px/1.25 Nunito;
+  color:var(--green);
+  overflow-wrap:anywhere;
+}
+#game .story-intro.scene-road p{
+  margin:0;
+  font-size:12px;
+  line-height:1.6;
+  color:#657461;
+  overflow-wrap:anywhere;
+}
+#game .race-track.scene-road{
+  width:100%;
+  min-height:270px;
+  height:270px;
+  border-radius:17px;
+  overflow:hidden;
+  transform:none!important;
+  clip-path:none;
+}
+@media(max-width:760px){
+  #game .race-track.scene-road{height:230px;min-height:230px}
+}
+@media(max-width:600px){
+  #game .story-intro.scene-road{padding:15px}
+}
