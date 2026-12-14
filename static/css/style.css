@@ -364,3 +364,59 @@ footer{text-align:center;padding:24px;color:#91a093;font-size:9px;letter-spacing
     min-height: 96px;
   }
 }
+
+
+/* Trilha vertical contínua da Jornada da Capivarinha */
+.story-trail{max-width:760px;margin:0 auto 42px;overflow:visible}
+.trail-journey{position:relative;display:flex;flex-direction:column;gap:0;padding:4px 0 24px}
+.trail-chapter-banner{position:relative;z-index:2;display:flex;align-items:center;gap:16px;width:100%;min-height:142px;margin:26px 0 2px;padding:22px 24px;border:1px solid #d7e2d0;border-radius:22px;background:linear-gradient(135deg,#e5efdc,#fff8e8);box-shadow:0 8px 22px #263e2910}
+.trail-chapter-banner:first-child{margin-top:8px}
+.trail-chapter-banner.scene-road{background:linear-gradient(135deg,#e7efdc,#f4e8c9)}
+.trail-chapter-banner.scene-river{background:linear-gradient(135deg,#e0f0e9,#cce8df)}
+.trail-chapter-banner.scene-mountain{background:linear-gradient(135deg,#e9ecdf,#d8dfcf)}
+.trail-chapter-banner.scene-valley{background:linear-gradient(135deg,#e9f1dc,#d4e7c6)}
+.trail-banner-art{flex:0 0 68px;width:68px;height:68px;display:grid;place-items:center;border-radius:20px;background:#ffffffc9;border:1px solid #ffffff;color:#315d3d;font-size:38px;line-height:1}
+.trail-banner-copy{flex:1;min-width:0}
+.trail-banner-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.trail-banner-copy h2{margin:6px 0 5px;font:900 23px/1.15 Nunito;color:#205d40;overflow-wrap:anywhere}
+.trail-banner-copy p{margin:0;color:#61705f;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.trail-banner-copy>small{display:block;margin-top:6px;color:#6e806b;font-size:10px;font-weight:800}
+.chapter-status{flex:none;padding:6px 10px;border-radius:99px;font-size:9px;font-weight:900;letter-spacing:.8px;background:#e8eee3;color:#627260}
+.chapter-status.is-done{background:#d9edda;color:#28683d}
+.chapter-status.is-active{background:#fff0c4;color:#8a6415}
+.chapter-status.is-locked{background:#e8e9e2;color:#777d70}
+.trail-level-group{position:relative;z-index:1;padding:4px 0 20px;min-height:390px}
+.trail-level-group:before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:50%;border-left:4px dashed #b9cba9;transform:translateX(-50%);opacity:.85}
+.trail-step-row{position:relative;z-index:1;display:flex;align-items:center;min-height:126px;width:100%;padding:10px 8%}
+.trail-step-row.align-center{justify-content:center}
+.trail-step-row.align-right{justify-content:flex-end;padding-right:17%}
+.trail-step-row.align-left{justify-content:flex-start;padding-left:17%}
+.trail-decoration{position:absolute;z-index:0;left:calc(50% + 82px);top:50%;transform:translateY(-50%);font-size:27px;opacity:.78;filter:drop-shadow(0 3px 2px #3b5a3020)}
+.trail-step-row.align-left .trail-decoration{left:auto;right:calc(50% + 82px)}
+.trail-node{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:104px;min-width:104px;min-height:112px;height:auto;padding:0 2px 5px;border:0;background:transparent;color:#315d3d;text-align:center;cursor:pointer;transform:none;overflow:visible}
+.trail-node:before{content:"";position:absolute;top:-15px;left:50%;transform:translateX(-50%);font:900 9px "DM Sans";letter-spacing:1px;color:#8a6415;white-space:nowrap}
+.trail-node.current:before{content:"JOGAR";padding:5px 10px;border-radius:99px;background:#fff0bd;border:1px solid #e5c66f;box-shadow:0 3px 8px #8c6a2420}
+.trail-node-icon{display:grid;place-items:center;width:68px;height:68px;flex:none;border-radius:50%;background:linear-gradient(145deg,#4d9863,#287044);border:4px solid #d7ead1;box-shadow:0 5px 0 #1d5936,0 8px 13px #284d3020;color:white;font-size:27px;line-height:1;transition:transform .18s,box-shadow .18s}
+.trail-node.current .trail-node-icon{background:linear-gradient(145deg,#ffe58a,#e7b83e);border-color:#fff0bf;box-shadow:0 5px 0 #b88622,0 8px 17px #b8862233;color:#654b12;animation:trail-duo-pulse 1.8s ease-in-out infinite}
+.trail-node.locked{opacity:.58;cursor:not-allowed}
+.trail-node.locked .trail-node-icon{background:linear-gradient(145deg,#c9d0c5,#aeb9aa);border-color:#e3e8df;box-shadow:0 4px 0 #899786;color:#667363}
+.trail-node b{display:block;max-width:100%;font:900 11px/1.2 Nunito;color:#315d3d;white-space:normal;overflow-wrap:anywhere}
+.trail-node small{display:block;max-width:100%;font-size:10px;line-height:1.25;color:#758371;font-weight:800;white-space:normal}
+.trail-node:not(:disabled):hover .trail-node-icon{transform:translateY(-3px)}
+.chapter-locked{filter:saturate(.65)}
+@keyframes trail-duo-pulse{0%,100%{box-shadow:0 5px 0 #b88622,0 8px 17px #b8862233}50%{box-shadow:0 5px 0 #b88622,0 8px 0 9px #e7bd4b28,0 8px 20px #b8862240}}
+@media(max-width:600px){
+ .trail-chapter-banner{gap:12px;min-height:0;padding:17px 15px;border-radius:18px}
+ .trail-banner-art{flex-basis:52px;width:52px;height:52px;font-size:29px;border-radius:15px}
+ .trail-banner-copy h2{font-size:18px}
+ .trail-banner-copy p{font-size:11px}
+ .trail-level-group{min-height:330px}
+ .trail-step-row{min-height:110px;padding-left:4%;padding-right:4%}
+ .trail-step-row.align-right{padding-right:10%}
+ .trail-step-row.align-left{padding-left:10%}
+ .trail-decoration{left:calc(50% + 60px);font-size:22px}
+ .trail-step-row.align-left .trail-decoration{right:calc(50% + 60px)}
+ .trail-node{width:92px;min-width:92px;min-height:104px}
+ .trail-node-icon{width:60px;height:60px;font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){.trail-node.current .trail-node-icon{animation:none}}
