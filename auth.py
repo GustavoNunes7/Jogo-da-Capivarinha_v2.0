@@ -121,7 +121,7 @@ def admin_update_player(user_id):
     data=request.get_json(silent=True) or {}; actor=current_user()
     name=str(data.get("name","")).strip(); email=str(data.get("email","")).strip().lower()
     role=data.get("role"); active=data.get("is_active")
-    if not 2<=len(name)<=40 or len(email)>120 or not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+",email):
+    if not 2<=len(name)<=40 or len(email)>120 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",email):
         return jsonify(error="Informe nome e e-mail válidos."),400
     if role not in ("player","admin") or not isinstance(active,bool):
         return jsonify(error="Tipo de conta ou status inválido."),400
