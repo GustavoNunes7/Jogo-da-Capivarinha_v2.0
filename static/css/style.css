@@ -718,297 +718,118 @@ footer{text-align:center;padding:24px;color:#91a093;font-size:9px;letter-spacing
 }
 
 
-/* Padronização do Capítulo 2 — mesma estrutura visual das demais etapas */
+/* Capítulo 2 — layout consolidado da tela de jogo */
+#game.screen.active{display:block;transform:none}
+#game>.back{display:inline-flex;align-items:center;margin:0 0 8px;padding:8px 0;font-size:12px}
+#game .game-head{
+ display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+ gap:20px;width:100%;margin:14px 0 18px;transform:none
+}
+#game .game-head>div:first-child{flex:1;min-width:0}
+#game .game-head .eyebrow{display:block}
+#game .game-head h1{font-size:clamp(32px,4vw,42px);line-height:1.08;margin:8px 0}
+#game .game-head p{font-size:13px;color:var(--muted);margin:7px 0}
+#game .counter{
+ flex:0 0 132px;min-width:132px;min-height:92px;height:auto;overflow:visible;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:center
+}
+#game .counter small{font-size:9px;line-height:1.35;font-weight:900;color:var(--muted)}
+#game .counter strong{display:block;font:900 38px/1.15 Nunito;color:var(--green2);padding:0 2px}
 #game .story-intro,
 #game .story-intro.scene-road{
-  display:block;
-  position:relative;
-  inset:auto;
-  float:none;
-  width:100%;
-  max-width:none;
-  min-height:0;
-  height:auto;
-  margin:0 0 15px;
-  padding:18px 22px;
-  border:1px solid #d9e6d2;
-  border-radius:17px;
-  background:linear-gradient(120deg,#e7f0df,#f8f1dc);
-  color:var(--green);
-  box-sizing:border-box;
-  text-align:left;
-  writing-mode:horizontal-tb;
-  transform:none!important;
-  rotate:none!important;
-  overflow:visible;
+ display:block;position:relative;inset:auto;float:none;width:100%;max-width:980px;
+ min-height:0;height:auto;margin:0 auto 18px;padding:17px 22px;
+ border:1px solid #e6dfc6;border-radius:17px;
+ background:linear-gradient(115deg,#f5edcf,#fbf7e9);
+ color:var(--green);box-sizing:border-box;text-align:left;writing-mode:horizontal-tb;
+ transform:none!important;rotate:none!important;overflow:visible
 }
-#game .story-intro.scene-road>span,
-#game .story-intro.scene-road h2,
-#game .story-intro.scene-road p{
-  position:static;
-  display:block;
-  width:auto;
-  max-width:100%;
-  text-align:left;
-  writing-mode:horizontal-tb;
-  transform:none!important;
-  rotate:none!important;
+#game .story-intro.hidden{display:none}
+#game .story-intro>span,#game .story-intro h2,#game .story-intro p{
+ position:static;display:block;width:auto;max-width:100%;text-align:left;
+ writing-mode:horizontal-tb;transform:none!important;rotate:none!important
 }
-#game .story-intro.scene-road>span{
-  margin:0;
-  font-size:9px;
-  line-height:1.4;
-  font-weight:900;
-  letter-spacing:1.5px;
-  color:#6e8c65;
-}
-#game .story-intro.scene-road h2{
-  margin:5px 0;
-  font:900 22px/1.25 Nunito;
-  color:var(--green);
-  overflow-wrap:anywhere;
-}
-#game .story-intro.scene-road p{
-  margin:0;
-  font-size:12px;
-  line-height:1.6;
-  color:#657461;
-  overflow-wrap:anywhere;
-}
+#game .story-intro>span{margin:0;font-size:9px;line-height:1.4;font-weight:900;letter-spacing:1.5px;color:#8b865d}
+#game .story-intro h2{margin:5px 0;font:900 22px/1.25 Nunito;color:var(--green);overflow-wrap:anywhere}
+#game .story-intro p{margin:0;font-size:12px;line-height:1.6;color:#746f5c;overflow-wrap:anywhere}
 #game .race-track.scene-road{
-  width:100%;
-  min-height:270px;
-  height:270px;
-  border-radius:17px;
-  overflow:hidden;
-  transform:none!important;
-  clip-path:none;
-}
-@media(max-width:760px){
-  #game .race-track.scene-road{height:230px;min-height:230px}
-}
-@media(max-width:600px){
-  #game .story-intro.scene-road{padding:15px}
-}
-
-
-/* Correção definitiva da composição vertical do cenário da estrada */
-#game .race-track.scene-road{
-  position:relative;
-  height:310px;
-  min-height:310px;
-  margin:18px 0 22px;
-  overflow:hidden;
-  background:linear-gradient(to bottom,#9ed3ef 0%,#e8e6c8 47%,#a7bd82 48%,#78945e 100%);
-  transform:none!important;
+ position:relative;display:block;width:100%;max-width:980px;height:260px;min-height:260px;
+ margin:0 auto 20px;border:1px solid #cbd9bd;border-radius:18px;overflow:hidden;
+ isolation:isolate;transform:none!important;clip-path:none;
+ background:linear-gradient(to bottom,#a9d8ef 0%,#d9e9d1 48%,#a8c18a 49%,#7d9e68 100%)
 }
 #game .race-track.scene-road:before{
-  content:"";
-  position:absolute;
-  z-index:1;
-  left:-5%;
-  right:-5%;
-  top:auto;
-  bottom:25%;
-  height:38%;
-  background:
-    linear-gradient(165deg,transparent 0 45%,#c5b98e 45.5% 53%,transparent 53.5%),
-    radial-gradient(ellipse at 15% 100%,#829b65 0 24%,transparent 24.5%),
-    radial-gradient(ellipse at 86% 100%,#829b65 0 25%,transparent 25.5%);
-  transform:none!important;
+ content:"";position:absolute;z-index:1;left:0;right:0;top:auto;bottom:88px;height:72px;
+ background:
+  radial-gradient(ellipse at 10% 100%,#789b68 0 27%,transparent 27.5%),
+  radial-gradient(ellipse at 90% 100%,#789b68 0 29%,transparent 29.5%),
+  linear-gradient(165deg,transparent 0 46%,#d4c49a 46.5% 51%,transparent 51.5%);
+ pointer-events:none;transform:none!important
 }
 #game .race-track.scene-road:after{
-  top:auto;
-  bottom:25%;
-  height:25%;
-  transform:none!important;
+ content:"";position:absolute;z-index:2;left:0;right:0;top:auto;bottom:0;height:88px;
+ background:#62665d;border-top:5px solid #f8f2d8;border-bottom:5px solid #f8f2d8;
+ pointer-events:none
 }
-#game .race-track.scene-road .track-sky{
-  top:0;
-  bottom:34%;
-  transform:none!important;
-}
-#game .race-track.scene-road .track-road{
-  position:absolute;
-  z-index:2;
-  left:-3%;
-  right:-3%;
-  top:auto;
-  bottom:22px;
-  width:auto;
-  height:104px;
-  transform:none!important;
-  clip-path:none!important;
-}
-#game .race-track.scene-road .track-line{
-  position:absolute;
-  z-index:3;
-  top:auto;
-  bottom:72px;
-  left:0;
-  right:0;
-  transform:none!important;
-}
-#game .race-track.scene-road .track-car{
-  position:absolute;
-  z-index:6;
-  top:auto;
-  bottom:33px;
-  transform:none;
-}
-#game .race-track.scene-road .track-capy{
-  position:absolute;
-  z-index:6;
-  top:auto;
-  bottom:34px;
-  transform:none;
-}
-@media(max-width:760px){
-  #game .race-track.scene-road{height:245px;min-height:245px}
-  #game .race-track.scene-road .track-road{top:auto;bottom:17px;height:82px}
-  #game .race-track.scene-road .track-line{top:auto;bottom:56px}
-  #game .race-track.scene-road .track-car{top:auto;bottom:23px}
-  #game .race-track.scene-road .track-capy{top:auto;bottom:24px}
-}
-@media(max-width:390px){
-  #game .race-track.scene-road{height:220px;min-height:220px}
-}
-
-
-/* Capítulo 2 — composição centralizada e proporções consistentes */
-#game .story-intro.scene-road{
-  width:min(100%, 980px);
-  margin:0 auto 18px;
-  padding:18px 24px;
-  text-align:left;
-}
-#game .race-track.scene-road{
-  position:relative;
-  display:block;
-  width:min(100%, 980px);
-  height:260px;
-  min-height:260px;
-  margin:0 auto 20px;
-  border-radius:18px;
-  overflow:hidden;
-  isolation:isolate;
-  background:
-    radial-gradient(ellipse at 14% 66%,#789b68 0 13%,transparent 13.5%),
-    radial-gradient(ellipse at 84% 65%,#789b68 0 15%,transparent 15.5%),
-    linear-gradient(to bottom,#a9d8ef 0%,#e6edcf 54%,#9eb77e 55%,#7d9e68 100%);
-  transform:none!important;
-}
-#game .race-track.scene-road:before{
-  content:"";
-  position:absolute;
-  z-index:1;
-  left:0;
-  right:0;
-  top:auto;
-  bottom:98px;
-  height:58px;
-  background:
-    linear-gradient(165deg,transparent 0 46%,#d4c49a 46.5% 51%,transparent 51.5%),
-    linear-gradient(195deg,transparent 0 46%,#c9b98d 46.5% 51%,transparent 51.5%);
-  pointer-events:none;
-}
-#game .race-track.scene-road:after{
-  content:"";
-  position:absolute;
-  z-index:2;
-  left:0;
-  right:0;
-  top:auto;
-  bottom:0;
-  height:88px;
-  background:#62665d;
-  border-top:5px solid #f8f2d8;
-  border-bottom:5px solid #f8f2d8;
-  pointer-events:none;
-}
-#game .race-track.scene-road .track-sky{
-  position:absolute;
-  z-index:0;
-  inset:0 0 88px;
+#game .race-track.scene-road .track-sky{position:absolute;z-index:0;inset:0 0 88px}
+#game .race-track.scene-road .track-sky:after{
+ content:"";position:absolute;left:50%;top:48%;width:46px;height:46px;
+ transform:translate(-50%,-50%);
+ background:
+  linear-gradient(45deg,transparent 44%,#71885d 46% 54%,transparent 56%),
+  linear-gradient(-45deg,transparent 44%,#71885d 46% 54%,transparent 56%);
+ opacity:.85
 }
 #game .race-track.scene-road .track-road{
-  z-index:3;
-  left:0;
-  right:0;
-  top:auto;
-  bottom:0;
-  width:100%;
-  height:88px;
-  background:transparent;
-  border:0;
+ position:absolute;z-index:3;left:0;right:0;top:auto;bottom:0;width:100%;height:88px;
+ background:transparent;border:0;transform:none!important;clip-path:none!important
 }
 #game .race-track.scene-road .track-line{
-  z-index:4;
-  top:auto;
-  bottom:42px;
-  left:0;
-  right:0;
-  border-top:3px dashed #fff1bd;
+ position:absolute;z-index:4;top:auto;bottom:42px;left:0;right:0;
+ border-top:3px dashed #fff1bd;transform:none!important
 }
 #game .race-track.scene-road .track-car{
-  z-index:6;
-  left:14%;
-  right:auto;
-  top:auto;
-  bottom:19px;
-  width:124px;
-  height:72px;
-  object-fit:contain;
-  transform:none;
+ position:absolute;z-index:6;left:14%;right:auto;top:auto;bottom:19px;
+ width:124px;height:72px;object-fit:contain;transform:none;
 }
 #game .race-track.scene-road .track-capy{
-  z-index:6;
-  left:auto;
-  right:14%;
-  top:auto;
-  bottom:20px;
-  width:82px;
-  height:68px;
-  object-fit:contain;
-  transform:none;
+ position:absolute;z-index:6;left:auto;right:14%;top:auto;bottom:20px;
+ width:82px;height:68px;object-fit:contain;transform:none
 }
 #game .race-track.scene-road .track-danger-label{
-  z-index:7;
-  top:12px;
-  right:16px;
-  bottom:auto;
-  color:#52694c;
-  text-shadow:0 1px 2px #fff8;
+ position:absolute;z-index:7;top:12px;right:16px;bottom:auto;
+ color:#52694c;text-shadow:0 1px 2px #fff8
 }
+#game .game-panel{
+ position:relative;display:block;width:100%;max-width:690px;margin:16px auto 0;
+ padding:22px 28px 25px;transform:none!important;rotate:none!important
+}
+#game .game-prompt{min-height:19px}
+#game .guess-form{display:flex;gap:10px;max-width:390px;margin:auto}
+#game .guess-form input{min-width:0;flex:1}
+#game .hint-box{max-width:390px;margin:12px auto 0;line-height:1.5}
 @media(max-width:760px){
-  #game .race-track.scene-road{
-    height:225px;
-    min-height:225px;
-  }
-  #game .race-track.scene-road:before{bottom:83px;height:48px}
-  #game .race-track.scene-road:after{height:74px}
-  #game .race-track.scene-road .track-sky{bottom:74px}
-  #game .race-track.scene-road .track-road{height:74px}
-  #game .race-track.scene-road .track-line{bottom:35px}
-  #game .race-track.scene-road .track-car{
-    left:9%;
-    bottom:14px;
-    width:94px;
-    height:60px;
-  }
-  #game .race-track.scene-road .track-capy{
-    right:9%;
-    bottom:15px;
-    width:66px;
-    height:58px;
-  }
+ #game .game-head{align-items:flex-start;gap:12px}
+ #game .game-head h1{font-size:clamp(29px,7vw,38px)}
+ #game .counter{flex-basis:112px;min-width:112px;min-height:82px;padding:10px}
+ #game .counter strong{font-size:32px}
+ #game .story-intro,#game .story-intro.scene-road{padding:15px}
+ #game .race-track.scene-road{height:225px;min-height:225px}
+ #game .race-track.scene-road:before{bottom:74px;height:58px}
+ #game .race-track.scene-road:after{height:74px}
+ #game .race-track.scene-road .track-sky{bottom:74px}
+ #game .race-track.scene-road .track-road{height:74px}
+ #game .race-track.scene-road .track-line{bottom:35px}
+ #game .race-track.scene-road .track-car{left:9%;bottom:14px;width:94px;height:60px}
+ #game .race-track.scene-road .track-capy{right:9%;bottom:15px;width:66px;height:58px}
+ #game .game-panel{padding:20px 15px}
 }
 @media(max-width:390px){
-  #game .race-track.scene-road{
-    height:205px;
-    min-height:205px;
-  }
-  #game .race-track.scene-road .track-car{left:5%;width:82px}
-  #game .race-track.scene-road .track-capy{right:5%;width:58px}
-  #game .race-track.scene-road .track-danger-label{font-size:7px}
+ #game .game-head h1{font-size:29px}
+ #game .counter{flex-basis:98px;min-width:98px}
+ #game .race-track.scene-road{height:205px;min-height:205px}
+ #game .race-track.scene-road .track-car{left:5%;width:82px}
+ #game .race-track.scene-road .track-capy{right:5%;width:58px}
+ #game .race-track.scene-road .track-danger-label{font-size:7px}
 }
