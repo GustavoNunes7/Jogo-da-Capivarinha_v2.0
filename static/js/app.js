@@ -181,13 +181,63 @@ async function initAccount(){
  updateAccountUI();
 }
 async function requireAccount(){if(loggedUser)return true;setAuthTab("login");screen("auth");notify("Entre ou crie uma conta para acessar esse modo.");return false;}
+async function adminRequest(url,method="GET",body=null){
+ const options={method,headers:{"Content-Type":"application/json"}};
+ if(body!==null)options.body=JSON.stringify(body);
+ const r=await fetch(url,options);const d=await r.json();
+ if(!r.ok)throw Error(d.error||"Não foi possível concluir a operação.");
+ return d;
+}
 async function loadAdminPanel(){
  if(!loggedUser||loggedUser.role!=="admin")return;
- try{const [a,b]=await Promise.all([fetch("/api/admin/summary"),fetch("/api/admin/players")]);const s=await a.json(),p=await b.json();if(!a.ok||!b.ok)throw Error(s.error||p.error||"Acesso negado.");
- $("#adminSummary").innerHTML="<article><b>"+s.total_users+"</b><span>Contas</span></article><article><b>"+s.players+"</b><span>Jogadores</span></article><article><b>"+s.admins+"</b><span>Administradores</span></article><article><b>"+s.games+"</b><span>Partidas</span></article>";
- $("#adminPlayers").innerHTML=p.players.map(u=>"<article><b>"+safe(u.name)+"</b><span>"+safe(u.email)+"</span><small>"+safe(u.role)+" · "+safe(u.created_at)+"</small></article>").join("")||"Nenhuma conta cadastrada.";screen("admin");
+ try{
+  const [summary,players,games]=await Promise.all([adminRequest("/api/admin/summary"),adminRequest("/api/admin/players"),adminRequest("/api/admin/games")]);
+  $("#adminSummary").innerHTML="<article><b>"+summary.total_users+"</b><span>Contas</span></article><article><b>"+summary.players+"</b><span>Jogadores</span></article><article><b>"+summary.admins+"</b><span>Administradores</span></article><article><b>"+summary.games+"</b><span>Partidas</span></article>";
+  $("#adminPlayers").innerHTML=players.players.map(u=>"<article class='admin-player'><div><b>"+safe(u.name)+"</b><span>"+safe(u.email)+"</span><small>"+(u.role==="admin"?"Administrador":"Jogador")+" · "+(u.is_active?"Ativa":"Bloqueada")+" · "+safe(u.created_at)+"</small></div><div class='admin-actions'><button data-admin-edit='"+u.id+"'>Editar dados</button><button data-admin-state='"+u.id+"'>Progresso / histórico</button><button data-admin-toggle='"+u.id+"' data-active='"+(u.is_active?"1":"0")+"'>"+(u.is_active?"Bloquear":"Desbloquear")+"</button><button data-admin-delete='"+u.id+"'>Excluir conta</button></div></article>").join("")||"<p>Nenhuma conta cadastrada.</p>";
+  $("#adminGames").innerHTML=games.games.map(g=>"<article class='admin-game'><div><b>#"+g.id+" · "+safe(g.player)+"</b><span>"+safe(g.difficulty)+" · "+safe(g.result)+" · "+g.attempts+" palpites</span><small>"+safe(g.created_at)+"</small></div><button data-game-delete='"+g.id+"'>Excluir partida</button></article>").join("")||"<p>Nenhuma partida registrada.</p>";
+  screen("admin");
  }catch(e){notify(e.message);}
 }
+$("#adminRefresh").onclick=loadAdminPanel;
+$("#adminPlayers").addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const id=b.dataset.adminEdit||b.dataset.adminState||b.dataset.adminToggle||b.dataset.adminDelete;if(!id)return;
+ try{
+  if(b.dataset.adminEdit){
+   const d=await adminRequest("/api/admin/players/"+id+"/state"),u=d.player;
+   const name=prompt("Nome:",u.name);if(name===null)return;
+   const email=prompt("E-mail:",u.email);if(email===null)return;
+   const role=prompt("Perfil: player ou admin",u.role);if(role===null)return;
+   if(!["player","admin"].includes(role.trim()))throw Error("Perfil inválido.");
+   const is_active=confirm("Conta ativa? OK para ativa; Cancelar para bloqueada.");
+   await adminRequest("/api/admin/players/"+id,"PATCH",{name,email,role:role.trim(),is_active});
+   notify("Conta atualizada.");
+  }else if(b.dataset.adminToggle){
+   const d=await adminRequest("/api/admin/players/"+id+"/state"),u=d.player;
+   await adminRequest("/api/admin/players/"+id,"PATCH",{name:u.name,email:u.email,role:u.role,is_active:b.dataset.active!=="1"});
+   notify("Status da conta atualizado.");
+  }else if(b.dataset.adminDelete){
+   if(!confirm("Excluir a conta e o progresso associado?"))return;
+   await adminRequest("/api/admin/players/"+id,"DELETE");notify("Conta excluída.");
+  }else if(b.dataset.adminState){
+   const d=await adminRequest("/api/admin/players/"+id+"/state"),st=d.state;
+   const coins=prompt("Capicoins:",st.coins);if(coins===null)return;
+   const xp=prompt("XP:",st.xp);if(xp===null)return;
+   const chapter=prompt("Capítulo (1 a 5):",st.chapter);if(chapter===null)return;
+   const phases=prompt("Fases concluídas separadas por vírgula (ex.: 1-1,1-2):",st.completed_phases.join(","));if(phases===null)return;
+   await adminRequest("/api/admin/players/"+id+"/state","PUT",{coins:Number(coins),xp:Number(xp),chapter:Number(chapter),completed_phases:phases.trim()?phases.split(",").map(x=>x.trim()).filter(Boolean):[]});
+   const history=d.history.map(g=>"#"+g.id+" "+g.difficulty+" · "+g.result+" · "+g.attempts+" palpites · "+g.created_at).join("\n");
+   alert("Histórico de "+d.player.name+":\n"+(history||"Nenhuma partida vinculada."));
+   notify("Progresso atualizado.");
+  }
+  await loadAdminPanel();
+ }catch(err){notify(err.message);}
+});
+$("#adminGames").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-game-delete]");if(!b)return;
+ if(!confirm("Excluir a partida #"+b.dataset.gameDelete+"?"))return;
+ try{await adminRequest("/api/admin/games/"+b.dataset.gameDelete,"DELETE");notify("Partida excluída.");await loadAdminPanel();}catch(err){notify(err.message);}
+});
 $("#openStory").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("story")};
 $("#openShop").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("shop")};
 $("#openProfile").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("profile")};
