@@ -889,3 +889,45 @@ body.dark-mode .race-track{border-color:#68433e}
 #game .race-track.approaching{filter:saturate(calc(1 + var(--danger-level,0)*.65))}
 #game .race-track.near{background:linear-gradient(180deg,#f4c7bd 0%,#e99b8e 43%,#a65d56 44%,#85423e 100%);box-shadow:inset 0 0 0 2px #d94b43, inset 0 0 48px rgba(190,25,25,calc(var(--danger-level,0)*.35))}
 #game .race-track.danger{background:linear-gradient(180deg,#f4aaa2 0%,#df756e 43%,#8c3535 44%,#672626 100%);box-shadow:inset 0 0 0 3px #d52e2e,0 0 24px #d52e2e55}
+
+
+/* Revisão de contraste do tema escuro em todas as áreas */
+body.dark-mode{background:var(--bg);color:var(--ink)}
+body.dark-mode .wrap,body.dark-mode main,body.dark-mode .screen{color:var(--ink)}
+body.dark-mode .hero,body.dark-mode .hero-scene,body.dark-mode .feature-strip,
+body.dark-mode .story-chapter-card,body.dark-mode .save-card,
+body.dark-mode .profile-card,body.dark-mode .shop-card,body.dark-mode .item-card,
+body.dark-mode .phase-card,body.dark-mode .admin-card,body.dark-mode .modal-card,
+body.dark-mode .online-grid article,body.dark-mode .room-status,
+body.dark-mode .records-list,body.dark-mode .empty-state{
+ background:#1b2a21;color:var(--ink);border-color:var(--line)
+}
+body.dark-mode p,body.dark-mode small,body.dark-mode label,
+body.dark-mode .muted,body.dark-mode .story-chapter-description,
+body.dark-mode .story-chapter-count,body.dark-mode .save-card small,
+body.dark-mode .record-row span{color:#b5c5b8}
+body.dark-mode h1,body.dark-mode h2,body.dark-mode h3,
+body.dark-mode b,body.dark-mode strong{color:#e7efe7}
+body.dark-mode button.secondary,body.dark-mode .story-phase-item,
+body.dark-mode .save-card button,body.dark-mode .tab-button{
+ background:#294333;color:#e0eee2;border-color:#405747
+}
+body.dark-mode .story-phase-item.is-current{background:#453b24;border-color:#9c7d39}
+body.dark-mode .story-phase-item.is-complete{background:#203b2a;border-color:#42694b}
+body.dark-mode .story-chapter-art{background:#294333;color:#e7efe7}
+body.dark-mode .story-chapter-status{background:#334638;color:#dce9dc}
+body.dark-mode .story-chapter-status.is-active{background:#514323;color:#ffe6a2}
+body.dark-mode .story-chapter-status.is-done{background:#234b31;color:#bce8c4}
+body.dark-mode .story-phase-item{background:#1e3025;color:#e7efe7}
+body.dark-mode .story-phase-number{background:#334b39;color:#e7efe7}
+body.dark-mode .room-status{box-shadow:0 8px 24px #0003}
+body.dark-mode input::placeholder,body.dark-mode textarea::placeholder{color:#8fa294}
+body.dark-mode input:focus,body.dark-mode select:focus,body.dark-mode textarea:focus{outline-color:#75bd88}
+body.dark-mode .settings-footnote,body.dark-mode .volume-label{color:#b5c5b8}
+body.dark-mode .settings-close{color:#e7efe7}
+body.dark-mode .cutscene-box{background:#14271f;color:#e7efe7;border-color:#49614f}
+body.dark-mode .cutscene-box p{color:#d7e4d4}
+body.dark-mode .record-row{background:#1b2a21;color:#e7efe7}
+body.dark-mode .online-card select,body.dark-mode .online-card input{background:#142019;color:#e7efe7}
+body.dark-mode .race-track.scene-road.near,
+body.dark-mode .race-track.scene-road.danger{filter:saturate(1.15) brightness(.82)}
