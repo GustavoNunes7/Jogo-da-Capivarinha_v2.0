@@ -9,17 +9,16 @@ echo =====================================================
 echo             JOGO DA CAPIVARINHA 2.0
 echo =====================================================
 echo.
-where py >nul 2>&1
-if not errorlevel 1 (
-  py -3.12 --version >nul 2>&1
-  if not errorlevel 1 set "PYTHON=py -3.12"
+rem Procura qualquer Python compativel antes de tentar instalar.
+for %%V in (3.13 3.12 3.11 3.10) do (
+  if not defined PYTHON (
+    py -%%V --version >nul 2>&1
+    if not errorlevel 1 set "PYTHON=py -%%V"
+  )
 )
 if not defined PYTHON (
-  where python >nul 2>&1
-  if not errorlevel 1 (
-    python -c "import sys; raise SystemExit(0 if (3,10) <= sys.version_info[:2] < (3,14) else 1)" >nul 2>&1
-    if not errorlevel 1 set "PYTHON=python"
-  )
+  python -c "import sys; raise SystemExit(0 if (3,10) <= sys.version_info[:2] < (3,14) else 1)" >nul 2>&1
+  if not errorlevel 1 set "PYTHON=python"
 )
 if not defined PYTHON (
   echo [AVISO] Python 3.10 a 3.13 nao encontrado.
@@ -37,7 +36,7 @@ if not defined PYTHON (
     pause
     exit /b 1
   )
-  where py >nul 2>&1
+  py -3.12 --version >nul 2>&1
   if not errorlevel 1 set "PYTHON=py -3.12"
   if not defined PYTHON set "PYTHON=python"
 )
