@@ -22,16 +22,20 @@ def init_auth_db():
             email TEXT NOT NULL COLLATE NOCASE UNIQUE,
             password_hash TEXT NOT NULL,
             role TEXT NOT NULL DEFAULT 'player' CHECK(role IN ('player','admin')),
+            is_active INTEGER NOT NULL DEFAULT 1,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )""")
+        columns = {row["name"] for row in con.execute("PRAGMA table_info(users)")}
+        if "is_active" not in columns:
+            con.execute("ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1")
 
 def current_user():
     uid = session.get("user_id")
     if not uid:
         return None
     with db() as con:
-        row = con.execute("SELECT id,name,email,role,created_at FROM users WHERE id=?", (uid,)).fetchone()
-    if not row:
+        row = con.execute("SELECT id,name,email,role,is_active,created_at FROM users WHERE id=?", (uid,)).fetchone()
+    if not row or not row['is_active']:
         session.clear()
         return None
     return dict(row)
@@ -89,9 +93,11 @@ def login():
     email = str(data.get("email") or "").strip().lower()
     password = str(data.get("password") or "")
     with db() as con:
-        row = con.execute("SELECT id,password_hash FROM users WHERE email=?", (email,)).fetchone()
+        row = con.execute("SELECT id,password_hash,is_active FROM users WHERE email=?", (email,)).fetchone()
     if not row or not check_password_hash(row["password_hash"], password):
         return jsonify(error="E-mail ou senha incorretos."), 401
+    if not row["is_active"]:
+        return jsonify(error="Esta conta está bloqueada. Entre em contato com a administração."), 403
     session.clear()
     session["user_id"] = row["id"]
     session.permanent = True
@@ -106,8 +112,81 @@ def logout():
 @admin_required
 def admin_players():
     with db() as con:
-        rows = con.execute("SELECT id,name,email,role,created_at FROM users ORDER BY created_at DESC").fetchall()
+        rows = con.execute("SELECT id,name,email,role,is_active,created_at FROM users ORDER BY created_at DESC").fetchall()
     return jsonify(players=[dict(r) for r in rows])
+
+@auth_bp.patch("/api/admin/players/<int:user_id>")
+@admin_required
+def admin_update_player(user_id):
+    data=request.get_json(silent=True) or {}; actor=current_user()
+    name=str(data.get("name","")).strip(); email=str(data.get("email","")).strip().lower()
+    role=data.get("role"); active=data.get("is_active")
+    if not 2<=len(name)<=40 or len(email)>120 or not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+",email):
+        return jsonify(error="Informe nome e e-mail válidos."),400
+    if role not in ("player","admin") or not isinstance(active,bool):
+        return jsonify(error="Tipo de conta ou status inválido."),400
+    if actor["id"]==user_id and (role!="admin" or not active):
+        return jsonify(error="Você não pode remover seu próprio acesso administrativo ou bloquear sua conta."),400
+    with db() as con:
+        try: cur=con.execute("UPDATE users SET name=?,email=?,role=?,is_active=? WHERE id=?",(name,email,role,int(active),user_id))
+        except sqlite3.IntegrityError: return jsonify(error="Este e-mail já está em uso."),409
+        if not cur.rowcount: return jsonify(error="Conta não encontrada."),404
+        row=con.execute("SELECT id,name,email,role,is_active,created_at FROM users WHERE id=?",(user_id,)).fetchone()
+    return jsonify(player=dict(row))
+
+@auth_bp.delete("/api/admin/players/<int:user_id>")
+@admin_required
+def admin_delete_player(user_id):
+    if current_user()["id"]==user_id: return jsonify(error="Você não pode excluir sua própria conta administrativa."),400
+    with db() as con:
+        if not con.execute("SELECT 1 FROM users WHERE id=?",(user_id,)).fetchone(): return jsonify(error="Conta não encontrada."),404
+        con.execute("DELETE FROM player_state WHERE player_key=?",("user:"+str(user_id),))
+        con.execute("DELETE FROM records WHERE user_id=?",(user_id,))
+        con.execute("DELETE FROM users WHERE id=?",(user_id,))
+    return jsonify(ok=True)
+
+@auth_bp.get("/api/admin/players/<int:user_id>/state")
+@admin_required
+def admin_player_state(user_id):
+    import json
+    with db() as con:
+        user=con.execute("SELECT id,name,email,role,is_active,created_at FROM users WHERE id=?",(user_id,)).fetchone()
+        if not user: return jsonify(error="Conta não encontrada."),404
+        row=con.execute("SELECT * FROM player_state WHERE player_key=?",("user:"+str(user_id),)).fetchone()
+        games=con.execute("SELECT id,difficulty,result,attempts,created_at FROM records WHERE user_id=? ORDER BY id DESC LIMIT 100",(user_id,)).fetchall()
+    state={"coins":0,"xp":0,"level":1,"chapter":1,"completed_phases":[],"inventory":["default"],"equipped":"default","achievements":[]}
+    if row: state.update(coins=row["coins"],xp=row["xp"],level=row["level"],chapter=row["chapter"],completed_phases=json.loads(row["completed_phases"]),inventory=json.loads(row["inventory"]),equipped=row["equipped"],achievements=json.loads(row["achievements"]))
+    return jsonify(player=dict(user),state=state,history=[dict(x) for x in games])
+
+@auth_bp.put("/api/admin/players/<int:user_id>/state")
+@admin_required
+def admin_update_player_state(user_id):
+    import json
+    data=request.get_json(silent=True) or {}; keys=("coins","xp","chapter")
+    if any(not isinstance(data.get(k),int) or isinstance(data.get(k),bool) for k in keys): return jsonify(error="Moedas, XP e capítulo devem ser números inteiros."),400
+    coins,xp,chapter=(data[k] for k in keys); phases=data.get("completed_phases",[])
+    if not 0<=coins<=10000000 or not 0<=xp<=10000000 or not 1<=chapter<=5: return jsonify(error="Valores fora do limite permitido."),400
+    if not isinstance(phases,list) or len(phases)>15 or any(not isinstance(x,str) or not re.fullmatch(r"[1-5]-[1-3]",x) for x in phases): return jsonify(error="Lista de fases inválida."),400
+    key="user:"+str(user_id)
+    with db() as con:
+        if not con.execute("SELECT 1 FROM users WHERE id=?",(user_id,)).fetchone(): return jsonify(error="Conta não encontrada."),404
+        con.execute("INSERT OR IGNORE INTO player_state(player_key) VALUES(?)",(key,))
+        con.execute("UPDATE player_state SET coins=?,xp=?,level=?,chapter=?,completed_phases=?,updated_at=CURRENT_TIMESTAMP WHERE player_key=?",(coins,xp,1+xp//200,chapter,json.dumps(sorted(set(phases))),key))
+    return jsonify(ok=True)
+
+@auth_bp.get("/api/admin/games")
+@admin_required
+def admin_games():
+    with db() as con: rows=con.execute("SELECT id,player,difficulty,result,attempts,created_at,user_id FROM records ORDER BY id DESC LIMIT 300").fetchall()
+    return jsonify(games=[dict(x) for x in rows])
+
+@auth_bp.delete("/api/admin/games/<int:game_id>")
+@admin_required
+def admin_delete_game(game_id):
+    with db() as con:
+        cur=con.execute("DELETE FROM records WHERE id=?",(game_id,))
+        if not cur.rowcount: return jsonify(error="Partida não encontrada."),404
+    return jsonify(ok=True)
 
 @auth_bp.get("/api/admin/summary")
 @admin_required
