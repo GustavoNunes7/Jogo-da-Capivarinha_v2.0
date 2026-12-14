@@ -248,6 +248,7 @@ def room_guess(data):
     for sid in list(room["players"]):
         payload = dict(result_payload)
         payload["is_my_turn"] = room.get("current_turn") == sid
+        payload["is_my_guess"] = request.sid == sid
         socketio.emit("room_guess_result", payload, to=sid)
     broadcast_room_update(room)
 
