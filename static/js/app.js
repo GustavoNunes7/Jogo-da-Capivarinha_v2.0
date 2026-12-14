@@ -48,7 +48,7 @@ if(onlineMode){showRematchPanel()}if(!onlineMode){try{await fetch("/api/records"
 function showRematchPanel(){
  let panel=$("#rematchPanel");
  if(!panel){panel=document.createElement("div");panel.id="rematchPanel";panel.className="online-card";$("#result").querySelector(".result").appendChild(panel)}
- panel.innerHTML="<h2>Continuar juntos?</h2><p>Escolham se querem jogar outra rodada na mesma sala.</p>"+(socket&&socket.id?'<label for="rematchMode">Próximo modo (criador)</label><select id="rematchMode"><option value="dupla">🤝 Dupla</option><option value="versus">⚔️ Versus</option></select>':"")+'<p id="rematchStatus">Aguardando confirmação dos jogadores.</p><button class="primary full" id="confirmRematch">CONTINUAR JUNTOS</button>';
+ panel.innerHTML="<h2>Continuar juntos?</h2><p>Escolham se querem jogar outra rodada na mesma sala.</p>"+(isRoomHost?'<label for="rematchMode">Próximo modo (criador)</label><select id="rematchMode"><option value="dupla">🤝 Dupla</option><option value="versus">⚔️ Versus</option></select>':"")+'<p id="rematchStatus">Aguardando confirmação dos jogadores.</p><button class="primary full" id="confirmRematch">CONTINUAR JUNTOS</button>';
  const select=$("#rematchMode");if(select){select.value=game.mode||"dupla";select.disabled=false}
  $("#confirmRematch").onclick=()=>{const mode=$("#rematchMode")?$("#rematchMode").value:game.mode;socket.emit("rematch_confirm",{code:roomCode,mode});$("#confirmRematch").disabled=true;$("#rematchStatus").textContent="Você confirmou. Aguardando o parceiro…"};
 }
@@ -67,6 +67,7 @@ function renderRoomLobby(r){
  const start=$("#startRoom");if(start)start.onclick=()=>socket.emit("start_room",{code:roomCode});
 }
 let roomActionPending=false;
+let isRoomHost=false;
 function runWhenConnected(action){
  if(typeof io==="undefined"){notify("Biblioteca online indisponível. Verifique a conexão.");return}
  if(socket&&socket.connected){action();return}
@@ -89,10 +90,10 @@ function connect(){
  socket.on("connect",()=>notify("Conectado ao servidor!"));
  socket.on("connect_error",()=>notify("Não foi possível conectar ao servidor."));
  socket.on("room_error",d=>notify(d.message));
- socket.on("room_created",r=>{roomCode=r.code;renderRoomLobby(r)});
- socket.on("room_joined",r=>{roomCode=r.code;renderRoomLobby(r);screen("online")});
+ socket.on("room_created",r=>{roomCode=r.code;isRoomHost=!!r.is_host;renderRoomLobby(r)});
+ socket.on("room_joined",r=>{roomCode=r.code;isRoomHost=!!r.is_host;renderRoomLobby(r);screen("online")});
  socket.on("game_start",r=>{
-  roomCode=r.code;onlineMode=true;game={level:r.difficulty,remaining:r.remaining,attempts:0,used:[],done:false,mode:r.mode};
+  roomCode=r.code;isRoomHost=!!r.is_host;onlineMode=true;game={level:r.difficulty,remaining:r.remaining,attempts:0,used:[],done:false,mode:r.mode};
   resetGameUI(true);screen("game");
   $("#message").textContent=r.mode==="versus"?"Versus iniciado! Cada jogador joga no próprio ritmo.":"Parceiro conectado! Salvem a Capivarinha juntos.";
   if(r.mode==="dupla")setOnlineTurn(r.current_turn);
