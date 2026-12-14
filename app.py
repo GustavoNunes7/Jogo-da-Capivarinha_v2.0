@@ -208,6 +208,11 @@ def disconnect():
 
 
 ITEMS = {
+    "capy_classic": {"name": "Capivarinha Clássica", "category": "Capivarinhas", "price": 0, "emoji": "🦫", "image": "/static/icons/capy_classic.svg", "type": "skin"},
+    "capy_explorer": {"name": "Capivarinha Exploradora", "category": "Capivarinhas", "price": 180, "emoji": "🧢", "image": "/static/icons/capy_explorer.svg", "type": "skin"},
+    "capy_forest": {"name": "Capivarinha da Floresta", "category": "Capivarinhas", "price": 260, "emoji": "🌿", "image": "/static/icons/capy_forest.svg", "type": "skin"},
+    "capy_golden": {"name": "Capivarinha Dourada", "category": "Capivarinhas", "price": 600, "emoji": "✨", "image": "/static/icons/capy_golden.svg", "type": "skin"},
+    "capy_night": {"name": "Capivarinha Noturna", "category": "Capivarinhas", "price": 420, "emoji": "🌙", "image": "/static/icons/capy_night.svg", "type": "skin"},
     "explorer_hat": {"name": "Chapéu de Explorador", "category": "Chapéus", "price": 120, "emoji": "🤠"},
     "round_glasses": {"name": "Óculos Redondos", "category": "Acessórios", "price": 90, "emoji": "🤓"},
     "green_scarf": {"name": "Cachecol Verde", "category": "Acessórios", "price": 150, "emoji": "🧣"},
@@ -248,7 +253,11 @@ def get_player_state():
     key = "user:" + str(user["id"])
     with connection() as con:
         state = read_player_state(con, key)
-    return jsonify(state, items=ITEMS, chapters=STORY_CHAPTERS)
+    if "capy_classic" not in state["inventory"]:
+        state["inventory"].append("capy_classic")
+    if state["equipped"] == "default":
+        state["equipped"] = "capy_classic"
+    return jsonify({**state, "items": ITEMS, "chapters": STORY_CHAPTERS})
 
 @app.post("/api/state")
 def update_player_state():
@@ -264,6 +273,10 @@ def update_player_state():
         state = read_player_state(con, key)
         coins, xp, chapter = state["coins"], state["xp"], state["chapter"]
         inventory, equipped = state["inventory"], state["equipped"]
+        if "capy_classic" not in inventory:
+            inventory.append("capy_classic")
+        if equipped == "default":
+            equipped = "capy_classic"
         phases, achievements = state["completed_phases"], state["achievements"]
         if action == "reward":
             reward_id = str(data.get("reward_id") or "")[:80]
@@ -280,7 +293,7 @@ def update_player_state():
         elif action == "buy":
             item_id = data.get("item")
             item = ITEMS.get(item_id)
-            if not item:
+            if not item or item.get("type") != "skin":
                 return jsonify(error="Item não encontrado."), 404
             if item_id in inventory:
                 return jsonify(error="Você já possui este item."), 409
@@ -290,8 +303,8 @@ def update_player_state():
             inventory.append(item_id)
         elif action == "equip":
             item_id = data.get("item")
-            if item_id != "default" and item_id not in inventory:
-                return jsonify(error="Você ainda não possui este item."), 403
+            if item_id not in inventory or item_id not in ITEMS or ITEMS[item_id].get("type") != "skin":
+                return jsonify(error="Você ainda não possui esta capivarinha."), 403
             equipped = item_id
         elif action == "phase":
             try:
@@ -328,7 +341,7 @@ def update_player_state():
         con.execute("""UPDATE player_state SET coins=?,xp=?,level=?,chapter=?,completed_phases=?,inventory=?,equipped=?,achievements=?,updated_at=CURRENT_TIMESTAMP WHERE player_key=?""",
                     (coins, xp, level, chapter, json.dumps(phases), json.dumps(inventory), equipped, json.dumps(achievements), key))
         state = read_player_state(con, key)
-    return jsonify(state, items=ITEMS, chapters=STORY_CHAPTERS)
+    return jsonify({**state, "items": ITEMS, "chapters": STORY_CHAPTERS})
 
 
 init_db()
