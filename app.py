@@ -119,7 +119,7 @@ def room_view(room, viewer_sid=None):
         "players": players, "status": room["status"], "is_host": room.get("host_sid") == viewer_sid,
         "remaining": room["remaining"], "attempts": room["attempts"],
         "last_hint": room.get("last_hint", ""), "mode": room.get("mode", "dupla"),
-        "winner": room.get("winner"), "current_turn": room.get("players", {}).get(room.get("current_turn")), "is_my_turn": room.get("current_turn") == request.sid, "player_stats": {
+        "winner": room.get("winner"), "current_turn": room.get("players", {}).get(room.get("current_turn")), "is_my_turn": room.get("current_turn") == viewer_sid, "player_stats": {
             room["players"][sid]: {
                 "remaining": stats.get("remaining", 0),
                 "attempts": stats.get("attempts", 0)
@@ -231,7 +231,7 @@ def room_guess(data):
         room["last_hint"] = hint
         if mode == "dupla":
             room["current_turn"] = next(sid for sid in room["players"] if sid != request.sid)
-    emit("room_guess_result", {
+    result_payload = {
         "result": result, "value": value, "hint": hint,
         "remaining": remaining if mode == "versus" else room["remaining"],
         "attempts": stats["attempts"] if mode == "versus" else room["attempts"],
@@ -240,8 +240,12 @@ def room_guess(data):
         "player": name, "winner": room.get("winner"), "mode": mode, "current_turn": room.get("players", {}).get(room.get("current_turn")),
         "player_stats": room_view(room)["player_stats"],
         "status": room["status"]
-    }, to=code)
-    emit("room_update", room_view(room), to=code)
+    }
+    for sid in list(room["players"]):
+        payload = dict(result_payload)
+        payload["is_my_turn"] = room.get("current_turn") == sid
+        socketio.emit("room_guess_result", payload, to=sid)
+    broadcast_room_update(room)
 
 @socketio.on("disconnect")
 def disconnect():
