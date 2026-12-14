@@ -30,7 +30,7 @@ $("#settingsBackdrop").addEventListener("click",e=>{if(e.target.id==="settingsBa
 $("#musicToggle").onchange=e=>{audio.music=e.target.checked;if(audio.music)startMusic();else stopMusic()};
 $("#sfxToggle").onchange=e=>{audio.sfx=e.target.checked;if(audio.sfx)sound("guess")};
 $("#volumeControl").oninput=e=>{audio.volume=Number(e.target.value)/100;$("#volumeValue").textContent=e.target.value+"%"};
-function startLocal(){player="Jogador";game={level,remaining:chances[level],attempts:0,target:Math.floor(Math.random()*100)+1,used:[],done:false};resetGameUI(false);screen("game");$("#guessInput").focus()}
+function startLocal(){player="Jogador";game={level,remaining:chances[level],attempts:0,target:Math.floor(Math.random()*100)+1,used:[],done:false};resetGameUI(false);if(!storyPhase)$("#storyIntro").classList.add("hidden");screen("game");$("#guessInput").focus()}
 function resetGameUI(online){$("#modeLabel").textContent=online?"MODO ONLINE · SALA "+roomCode:"MODO SOLO";$("#difficultyLabel").textContent=names[game.level];$("#remaining").textContent=game.remaining;$("#attemptLabel").textContent="0 palpites";$("#message").textContent="A capivarinha precisa de você. Qual é seu palpite?";$("#hintBox").className="hint-box";$("#hintBox").textContent="💡 Digite um número entre 1 e 100 para começar.";$("#guessHistory").innerHTML="";$("#trackCar").style.left="5%";$("#trackCapy").src="/static/icons/capivarinha.png";$("#trackCapy").alt="Capivarinha";$("#trackCapy").classList.remove("saved");$("#resultCharacter").src="/static/icons/capivarinha.png";$("#resultCharacter").alt="Capivarinha";$("#raceTrack").classList.remove("danger","celebrate");$("#guessInput").disabled=false;$("#guessButton").disabled=false;$("#guessInput").value="";$("#onlineTurn").classList.toggle("hidden",!online);$("#encouragement").textContent="Cada palpite aproxima você do resgate."}
 function submitGuess(){if(!game||game.done)return;const input=$("#guessInput");const n=Number(input.value);if(!Number.isInteger(n)||n<1||n>100){notify("Digite um número inteiro de 1 a 100.");input.focus();return}if(game.used.includes(n)){notify("Você já tentou esse número.");input.select();return}if(onlineMode){if(!socket||!socket.connected){notify("Conexão com a sala perdida.");return}socket.emit("room_guess",{code:roomCode,value:n});input.value="";return}applyGuess(n)}
 function addHistory(n){const chip=document.createElement("span");chip.className="guess-chip";chip.textContent=n;$("#guessHistory").prepend(chip)}
@@ -54,12 +54,29 @@ if(!playerKey){playerKey=(crypto.randomUUID?crypto.randomUUID():("capy"+Date.now
 let playerState={coins:0,xp:0,level:1,chapter:1,completed_phases:[],inventory:["default"],equipped:"default",achievements:[]};
 let catalog={};
 const chapterData=[
-{id:1,title:"A Floresta Tranquila",desc:"Conheça a Capivarinha e aprenda a salvar o dia.",emoji:"🌳"},
-{id:2,title:"A Estrada Perigosa",desc:"A estrada está movimentada. Pense rápido!",emoji:"🚙"},
-{id:3,title:"O Rio Misterioso",desc:"Novos caminhos e desafios perto do rio.",emoji:"🌊"},
-{id:4,title:"A Montanha",desc:"Suba a montanha e enfrente desafios maiores.",emoji:"⛰️"},
-{id:5,title:"O Novo Lar",desc:"O grande desafio para encontrar um lugar seguro.",emoji:"🏡"}
+{id:1,title:"O Chamado da Floresta",desc:"A Capivarinha vivia feliz perto de um grande bosque. Um dia, uma tempestade destruiu sua toca e ela decidiu procurar um lugar seguro. No caminho, ouviu um pedido de socorro vindo da trilha.",emoji:"🌳",scene:"forest",levels:[
+["A toca perdida","A Capivarinha encontra pegadas perto de sua antiga toca. Ajude-a a descobrir a primeira pista para sair da floresta.","🌱"],
+["O caminho das flores","Entre flores e árvores, ela encontra um pequeno mapa. Os números escondidos revelam por onde seguir.","🌼"],
+["A ponte de madeira","A ponte está instável! Resolva o desafio para atravessar com segurança e deixar a floresta para trás.","🪵"]]},
+{id:2,title:"A Estrada dos Viajantes",desc:"Do outro lado da floresta existe uma estrada movimentada. A Capivarinha precisa atravessar e encontrar alguém que conheça o caminho para o vale.",emoji:"🛣️",scene:"road",levels:[
+["O mapa amassado","Um viajante deixou cair um mapa. A Capivarinha precisa decifrar a pista antes que o vento leve o papel.","🗺️"],
+["O posto abandonado","No antigo posto, há uma placa com um enigma. Cada palpite aproxima a Capivarinha da saída.","⛽"],
+["A travessia segura","O trânsito aumentou. Pense com cuidado e ajude nossa amiga a alcançar o outro lado.","🚦"]]},
+{id:3,title:"O Segredo do Rio Azul",desc:"A estrada termina diante de um rio largo. Uma família de capivaras conta que existe uma passagem escondida, mas ninguém lembra o código que abre o portão da balsa.",emoji:"🌊",scene:"river",levels:[
+["A margem escondida","Siga as marcas na margem e encontre o primeiro sinal da passagem.","🐚"],
+["A balsa antiga","A balsa só parte quando o código correto é descoberto. O desafio exige mais atenção.","⛵"],
+["A correnteza","A correnteza está forte. Descubra o número antes que a oportunidade passe.","💧"]]},
+{id:4,title:"A Subida da Serra",desc:"Do outro lado do rio, a Capivarinha avista uma serra. Lá no alto existe um vale protegido, mas a subida é longa e os enigmas ficam cada vez mais difíceis.",emoji:"⛰️",scene:"mountain",levels:[
+["O bosque inclinado","A trilha sobe entre pedras e pinheiros. Encontre a pista que indica a direção correta.","🌲"],
+["A passagem estreita","Uma passagem se fecha lentamente. Agora cada tentativa precisa ser bem calculada.","🪨"],
+["O vento da montanha","O vento esconde as placas da trilha. Um desafio difícil separa a Capivarinha do topo.","🌬️"]]},
+{id:5,title:"O Vale que Será Lar",desc:"No topo, a Capivarinha encontra um vale verde, com água limpa e espaço para todos. Mas a última ponte está protegida por um enigma. É hora de usar tudo o que aprendeu.",emoji:"🏡",scene:"valley",levels:[
+["A ponte final","A última travessia exige precisão. A Capivarinha está quase chegando ao novo lar.","🌉"],
+["O guardião do vale","O guardião propõe um desafio quase impossível. Respire, pense e escolha com estratégia.","🦉"],
+["Um lar para sempre","O desafio final! Se vencer, a Capivarinha encontrará seu novo lar e reunirá sua família.","🏆"]]}
 ];
+const storyLevels=chapterData.flatMap(ch=>ch.levels.map((v,i)=>({chapter:ch.id,phase:i+1,title:v[0],text:v[1],emoji:v[2],scene:ch.scene})));
+const storyDifficulties=["muito-facil","muito-facil","facil","facil","facil","normal","normal","normal","dificil","dificil","dificil","muito-dificil","muito-dificil","muito-dificil","muito-dificil"];
 const fallbackItems={
 explorer_hat:{name:"Chapéu de Explorador",category:"Chapéus",price:120,emoji:"🤠"},
 round_glasses:{name:"Óculos Redondos",category:"Acessórios",price:90,emoji:"🤓"},
@@ -77,16 +94,36 @@ async function stateAction(payload){
  const d=await r.json();if(!r.ok)throw Error(d.error||"Não foi possível salvar.");playerState=d;catalog=d.items||catalog;return d;
 }
 function renderStory(){
- $("#storyProgress").innerHTML="<b>🌟 Capítulo atual: "+playerState.chapter+" de 5</b><span>"+playerState.completed_phases.length+" fases concluídas</span>";
+ const total=storyLevels.length,done=playerState.completed_phases.length;
+ const current=storyLevels.findIndex(x=>!playerState.completed_phases.includes(x.chapter+"-"+x.phase));
+ const next=current<0?total:current;
+ $("#storyProgress").innerHTML="<b>🌟 "+done+" de "+total+" etapas concluídas</b><span>⭐ Nível "+playerState.level+" · 🪙 "+playerState.coins+" Capicoins</span>";
  $("#chapterMap").innerHTML=chapterData.map(ch=>{
-  const unlocked=ch.id<=playerState.chapter,done=[1,2,3].every(p=>playerState.completed_phases.includes(ch.id+"-"+p));
-  return "<article class='chapter-card "+(unlocked?"":"locked")+"'><div class='chapter-art'>"+ch.emoji+"</div><span class='eyebrow'>CAPÍTULO "+ch.id+"</span><h2>"+ch.title+"</h2><p>"+ch.desc+"</p><div class='phase-row'>"+[1,2,3].map(p=>{const complete=playerState.completed_phases.includes(ch.id+"-"+p);return "<button class='phase-button "+(complete?"complete":"")+"' "+(!unlocked?"disabled":"")+" data-chapter='"+ch.id+"' data-phase='"+p+"'>"+(complete?"✓":"Fase "+p)+"</button>"}).join("")+"</div><small>"+(done?"Capítulo concluído":unlocked?"Disponível":"🔒 Conclua o capítulo anterior")+"</small></article>";
+  const chapterDone=ch.levels.every((_,i)=>playerState.completed_phases.includes(ch.id+"-"+(i+1)));
+  const chapterOpen=ch.id<=playerState.chapter;
+  const nodes=ch.levels.map((v,i)=>{
+   const n=storyLevels.findIndex(x=>x.chapter===ch.id&&x.phase===i+1);
+   const complete=playerState.completed_phases.includes(ch.id+"-"+(i+1));
+   const unlocked=complete||n===next;
+   const diff=names[storyDifficulties[n]];
+   return "<button class='trail-node "+(complete?"complete":unlocked?"current":"locked")+"' "+(!unlocked?"disabled":"")+" data-chapter='"+ch.id+"' data-phase='"+(i+1)+"' aria-label='"+safe(v[0])+"'><span>"+(complete?"✓":v[2])+"</span><b>"+(complete?"Concluído": "Etapa "+(n+1))+"</b><small>"+diff+"</small></button>";
+  }).join("");
+  return "<section class='trail-chapter scene-"+ch.scene+" "+(chapterOpen?"":"chapter-locked")+"'><div class='trail-chapter-head'><span class='trail-art'>"+ch.emoji+"</span><div><span class='eyebrow'>CAPÍTULO "+ch.id+" · "+(chapterDone?"CONCLUÍDO":chapterOpen?"EM ANDAMENTO":"BLOQUEADO")+"</span><h2>"+ch.title+"</h2><p>"+ch.desc+"</p></div></div><div class='trail-nodes'>"+nodes+"</div></section>";
  }).join("");
- document.querySelectorAll(".phase-button:not(:disabled)").forEach(b=>b.onclick=()=>startStoryPhase(Number(b.dataset.chapter),Number(b.dataset.phase)));
+ document.querySelectorAll(".trail-node.current,.trail-node.complete").forEach(b=>b.onclick=()=>startStoryPhase(Number(b.dataset.chapter),Number(b.dataset.phase)));
 }
 function startStoryPhase(chapter,phase){
- storyPhase={chapter,phase};level=chapter<=1?"muito-facil":chapter<=3?"normal":"dificil";onlineMode=false;
- startLocal();$("#modeLabel").textContent="MODO HISTÓRIA · CAPÍTULO "+chapter+" · FASE "+phase;
+ const entry=storyLevels.find(x=>x.chapter===chapter&&x.phase===phase);
+ if(!entry)return;
+ storyPhase={chapter,phase};level=storyDifficulties[storyLevels.indexOf(entry)];onlineMode=false;
+ startLocal();
+ $("#modeLabel").textContent="MODO HISTÓRIA · "+entry.title.toUpperCase();
+ $("#storyIntro").classList.remove("hidden");
+ $("#storyIntro").className="story-intro scene-"+entry.scene;
+ $("#storyIntroChapter").textContent="CAPÍTULO "+chapter+" · ETAPA "+phase+" DE 3";
+ $("#storyIntroTitle").textContent=entry.title;
+ $("#storyIntroText").textContent=entry.text;
+ $("#message").textContent="Ajude a Capivarinha a avançar nesta jornada!";
 }
 function renderShop(){
  $("#shopBalance").innerHTML="<b>🪙 "+playerState.coins+" Capicoins</b><span>Nível "+playerState.level+" · "+playerState.xp+" XP</span>";
