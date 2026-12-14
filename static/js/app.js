@@ -276,5 +276,6 @@ $("#openStory").onclick=async()=>{if(!await requireAccount())return;await refres
 $("#openShop").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("shop")};
 $("#openProfile").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("profile")};
 $("#openWardrobe").onclick=async()=>{if(!await requireAccount())return;await refreshHub();renderWardrobe();screen("wardrobe")};
+$("#wardrobeToShop").onclick=()=>$("#openShop").click();
 $("#openOnline").onclick=async()=>{if(!await requireAccount())return;screen("online")};
 initAccount();
