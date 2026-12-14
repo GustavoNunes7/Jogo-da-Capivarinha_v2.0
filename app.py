@@ -357,4 +357,6 @@ init_db()
 init_auth_db()
 
 if __name__ == "__main__":
-    socketio.run(app, host="0.0.0.0", port=5000, debug=False, use_reloader=False)
+    # Desenvolvimento local: recarrega o servidor quando o git pull altera arquivos Python.
+    # Para produção, use um servidor WSGI/Socket.IO próprio e mantenha o debug desativado.
+    socketio.run(app, host="127.0.0.1", port=5000, debug=True, use_reloader=True)
