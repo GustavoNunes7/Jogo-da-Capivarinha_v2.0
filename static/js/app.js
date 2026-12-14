@@ -45,9 +45,9 @@ $("#resultEyebrow").textContent=won?"MISSÃO CONCLUÍDA":"FIM DA MISSÃO";$("#re
 const nextButton=$("#nextStory");nextButton.classList.add("hidden");nextButton.textContent="AVANÇAR PARA A PRÓXIMA ETAPA →";$("#again").textContent=storyPhase?"TENTAR ESTA ETAPA NOVAMENTE":"JOGAR NOVAMENTE";
 if(won&&!onlineMode){if(storyPhase){const done={...storyPhase};try{const marker=done.chapter+"-"+done.phase;if(!selectedSave.completed_phases.includes(marker)){selectedSave.completed_phases.push(marker);await persistStorySave();await stateAction({action:"reward",reward_id:"story-slot-"+selectedSave.slot+"-"+marker,coins:100,xp:50});await loadPlayerState();renderShop();renderProfile();}storyPhase=null;renderStory();const ni=storyLevels.findIndex(x=>!selectedSave.completed_phases.includes(x.chapter+"-"+x.phase));if(ni>=0){const nx=storyLevels[ni];nextButton.textContent="AVANÇAR PARA ETAPA "+(ni+1)+" →";nextButton.classList.remove("hidden");nextButton.onclick=()=>startStoryPhase(nx.chapter,nx.phase);$("#rewardNote").textContent="Etapa concluída! +100 Capicoins e +50 XP. A próxima etapa foi desbloqueada!";}else{$("#rewardNote").textContent="Jornada concluída! A Capivarinha encontrou seu novo lar!";nextButton.textContent="VER JORNADA CONCLUÍDA";nextButton.classList.remove("hidden");nextButton.onclick=()=>{renderStory();screen("story");};}}catch(err){$("#rewardNote").textContent="Não foi possível salvar esta etapa: "+err.message;nextButton.textContent="VOLTAR AO MAPA";nextButton.classList.remove("hidden");nextButton.onclick=async()=>{await loadPlayerState();renderStory();screen("story");};}}else{try{await stateAction({action:"reward",reward_id:"game-"+Date.now(),coins:game.attempts===1?50:30,xp:25});$("#rewardNote").textContent="Você ganhou "+(game.attempts===1?50:30)+" Capicoins e 25 XP!";}catch(err){$("#rewardNote").textContent="Vitória registrada, mas a recompensa não pôde ser salva: "+err.message;}}}else{$("#rewardNote").textContent="Toda tentativa faz parte da aventura.";if(storyPhase){const retry={...storyPhase};$("#again").onclick=()=>startStoryPhase(retry.chapter,retry.phase);}else{storyPhase=null;}}
 if(!onlineMode){try{await fetch("/api/records",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({player,difficulty:game.level,result:won?"vitória":"derrota",attempts:game.attempts})})}catch(e){}await loadRecords()}screen("result")}async function loadRecords(){try{const r=await fetch("/api/records");if(!r.ok)throw Error();const rows=await r.json();$("#recordsList").innerHTML=rows.length?rows.map(x=>"<div class='record-row'><b>"+safe(x.player)+"</b><span>"+(names[x.difficulty]||safe(x.difficulty))+"</span><span>"+x.attempts+" palpite(s)</span><strong>"+(x.result==="vitória"?"🏆 Vitória":"❌ Derrota")+"</strong></div>").join(""):"<p class='empty-records'>Sua primeira missão está esperando!</p>"}catch(e){$("#recordsList").textContent="Entre na sua conta para ver seu desempenho."}}
-function setOnlineTurn(currentTurn){
+function setOnlineTurn(currentTurn,isMyTurn=null){
  if(!onlineMode||!game||game.mode!=="dupla")return;
- const mine=currentTurn===player;
+ const mine=isMyTurn===null?currentTurn===player:Boolean(isMyTurn);
  $("#guessInput").disabled=!mine;
  $("#guessButton").disabled=!mine;
  $("#onlineTurn").classList.remove("hidden");
@@ -104,7 +104,7 @@ function connect(){
    game.remaining=d.remaining;game.attempts=d.attempts;game.used.push(d.value);
    $("#remaining").textContent=d.remaining;$("#attemptLabel").textContent=d.attempts+" palpite(s) compartilhados";
    $("#message").textContent=d.player+" tentou "+d.value+".";
-   if(d.result==="continue")setOnlineTurn(d.current_turn);
+   if(d.result==="continue")setOnlineTurn(d.current_turn,d.is_my_turn);
   }
   addHistory(d.value);
   if(d.result==="vitória"||d.result==="derrota"){
