@@ -4,11 +4,14 @@ import sqlite3
 import random
 import string
 from pathlib import Path
+import os
+from auth import auth_bp, init_auth_db, current_user
 
 app = Flask(__name__)
 app.config.update(SECRET_KEY=os.environ.get("CAPIVARINHA_SECRET_KEY", "troque-esta-chave-antes-de-publicar"), SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1", PERMANENT_SESSION_LIFETIME=60*60*24*30)
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
-DB_PATH = Path(__file__).with_name("capivarinha.db")\napp.register_blueprint(auth_bp)
+DB_PATH = Path(__file__).with_name("capivarinha.db")
+app.register_blueprint(auth_bp)
 
 # O nível Normal preserva as três chances do jogo original.
 DIFFICULTIES = {
@@ -231,9 +234,10 @@ def read_player_state(con, key):
 
 @app.get("/api/state")
 def get_player_state():
-    key = valid_player_key(request.args.get("player"))
-    if not key:
-        return jsonify(error="Identificador de jogador inválido."), 400
+    user = current_user()
+    if not user:
+        return jsonify(error="Entre na sua conta para acessar o progresso."), 401
+    key = "user:" + str(user["id"])
     with connection() as con:
         state = read_player_state(con, key)
     return jsonify(state, items=ITEMS, chapters=STORY_CHAPTERS)
@@ -242,10 +246,11 @@ def get_player_state():
 def update_player_state():
     import json
     data = request.get_json(silent=True) or {}
-    key = valid_player_key(data.get("player"))
+    user = current_user()
+    if not user:
+        return jsonify(error="Entre na sua conta para salvar o progresso."), 401
+    key = "user:" + str(user["id"])
     action = data.get("action")
-    if not key:
-        return jsonify(error="Identificador de jogador inválido."), 400
     with connection() as con:
         con.execute("BEGIN IMMEDIATE")
         state = read_player_state(con, key)
@@ -320,4 +325,5 @@ def update_player_state():
 
 if __name__ == "__main__":
     init_db()
+    init_auth_db()
     socketio.run(app, host="0.0.0.0", port=5000, debug=True, use_reloader=False)
