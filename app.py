@@ -289,6 +289,14 @@ def update_player_state():
                 return jsonify(error="Fase inexistente."), 400
             if chapter_id > chapter:
                 return jsonify(error="Conclua os capítulos anteriores primeiro."), 403
+            # Só libera a próxima etapa depois da anterior, em ordem cronológica.
+            previous = (chapter_id - 1) * STORY_CHAPTERS[0]["phases"] + phase_id - 1
+            if previous > 0:
+                previous_chapter = (previous - 1) // STORY_CHAPTERS[0]["phases"] + 1
+                previous_phase = (previous - 1) % STORY_CHAPTERS[0]["phases"] + 1
+                previous_marker = "{}-{}".format(previous_chapter, previous_phase)
+                if previous_marker not in phases:
+                    return jsonify(error="Conclua a etapa anterior para desbloquear esta."), 403
             marker = "{}-{}".format(chapter_id, phase_id)
             if marker not in phases:
                 phases.append(marker)
