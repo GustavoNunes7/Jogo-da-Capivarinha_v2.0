@@ -54,29 +54,29 @@ let loggedUser=null;
 let playerState={coins:0,xp:0,level:1,chapter:1,completed_phases:[],inventory:["default"],equipped:"default",achievements:[]};
 let catalog={};
 const chapterData=[
-{id:1,title:"O Chamado da Floresta",desc:"A Capivarinha vivia feliz perto de um grande bosque. Um dia, uma tempestade destruiu sua toca e ela decidiu procurar um lugar seguro. No caminho, ouviu um pedido de socorro vindo da trilha.",emoji:"🌳",scene:"forest",levels:[
-["A toca perdida","A Capivarinha encontra pegadas perto de sua antiga toca. Ajude-a a descobrir a primeira pista para sair da floresta.","🌱"],
-["O caminho das flores","Entre flores e árvores, ela encontra um pequeno mapa. Os números escondidos revelam por onde seguir.","🌼"],
-["A ponte de madeira","A ponte está instável! Resolva o desafio para atravessar com segurança e deixar a floresta para trás.","🪵"]]},
-{id:2,title:"A Estrada dos Viajantes",desc:"Do outro lado da floresta existe uma estrada movimentada. A Capivarinha precisa atravessar e encontrar alguém que conheça o caminho para o vale.",emoji:"🛣️",scene:"road",levels:[
-["O mapa amassado","Um viajante deixou cair um mapa. A Capivarinha precisa decifrar a pista antes que o vento leve o papel.","🗺️"],
-["O posto abandonado","No antigo posto, há uma placa com um enigma. Cada palpite aproxima a Capivarinha da saída.","⛽"],
-["A travessia segura","O trânsito aumentou. Pense com cuidado e ajude nossa amiga a alcançar o outro lado.","🚦"]]},
-{id:3,title:"O Segredo do Rio Azul",desc:"A estrada termina diante de um rio largo. Uma família de capivaras conta que existe uma passagem escondida, mas ninguém lembra o código que abre o portão da balsa.",emoji:"🌊",scene:"river",levels:[
-["A margem escondida","Siga as marcas na margem e encontre o primeiro sinal da passagem.","🐚"],
-["A balsa antiga","A balsa só parte quando o código correto é descoberto. O desafio exige mais atenção.","⛵"],
-["A correnteza","A correnteza está forte. Descubra o número antes que a oportunidade passe.","💧"]]},
-{id:4,title:"A Subida da Serra",desc:"Do outro lado do rio, a Capivarinha avista uma serra. Lá no alto existe um vale protegido, mas a subida é longa e os enigmas ficam cada vez mais difíceis.",emoji:"⛰️",scene:"mountain",levels:[
-["O bosque inclinado","A trilha sobe entre pedras e pinheiros. Encontre a pista que indica a direção correta.","🌲"],
-["A passagem estreita","Uma passagem se fecha lentamente. Agora cada tentativa precisa ser bem calculada.","🪨"],
-["O vento da montanha","O vento esconde as placas da trilha. Um desafio difícil separa a Capivarinha do topo.","🌬️"]]},
-{id:5,title:"O Vale que Será Lar",desc:"No topo, a Capivarinha encontra um vale verde, com água limpa e espaço para todos. Mas a última ponte está protegida por um enigma. É hora de usar tudo o que aprendeu.",emoji:"🏡",scene:"valley",levels:[
-["A ponte final","A última travessia exige precisão. A Capivarinha está quase chegando ao novo lar.","🌉"],
-["O guardião do vale","O guardião propõe um desafio quase impossível. Respire, pense e escolha com estratégia.","🦉"],
-["Um lar para sempre","O desafio final! Se vencer, a Capivarinha encontrará seu novo lar e reunirá sua família.","🏆"]]}
+{id:1,title:"O Chamado da Floresta",desc:"A Capivarinha precisa encontrar uma nova toca. Siga as pistas, atravesse a mata e descubra a saída da floresta.",emoji:"🌳",scene:"forest",levels:[
+["A toca perdida","A antiga toca ficou para trás. Encontre a primeira pista entre as árvores e comece a jornada.","🌱"],
+["Pegadas na trilha","Pegadas misteriosas indicam o caminho. Observe as dicas e descubra para onde seguir.","🐾"],
+["A ponte de madeira","Uma ponte liga a floresta à estrada. Resolva o último desafio desta região para atravessar.","🪵"]]},
+{id:2,title:"A Estrada dos Viajantes",desc:"A Capivarinha chegou a uma estrada movimentada. Ela precisa encontrar um viajante, recuperar o mapa e atravessar com segurança.",emoji:"🛣️",scene:"road",levels:[
+["A placa misteriosa","Uma placa antiga indica três caminhos diferentes. Descubra o número que revela a direção certa.","🪧"],
+["O mapa do viajante","Um viajante perdeu parte do mapa no posto da estrada. Ajude a Capivarinha a recuperar a rota.","🗺️"],
+["A travessia da estrada","O caminho está movimentado e esta é a última etapa da região. Pense com atenção para chegar ao outro lado.","🚦"]]},
+{id:3,title:"O Segredo do Rio Azul",desc:"Depois da estrada, um rio bloqueia a passagem. A Capivarinha precisa encontrar a balsa e descobrir como atravessar.",emoji:"🌊",scene:"river",levels:[
+["A margem escondida","Marcas na margem indicam onde começa a passagem secreta. Encontre a primeira pista.","🐚"],
+["A balsa antiga","A balsa está parada e só seguirá viagem quando o código correto for descoberto.","⛵"],
+["O caminho da correnteza","A correnteza está forte. Supere o desafio e alcance a outra margem.","💧"]]},
+{id:4,title:"A Subida da Serra",desc:"Do outro lado do rio começa uma longa subida. A trilha fica mais estreita e exige cada vez mais atenção.",emoji:"⛰️",scene:"mountain",levels:[
+["A trilha dos pinheiros","Encontre a direção certa entre as árvores e comece a subida.","🌲"],
+["A passagem estreita","As pedras escondem a pista para atravessar a passagem. Escolha seus palpites com cuidado.","🪨"],
+["O vento da montanha","No alto da serra, o vento dificulta a busca. Supere este desafio para chegar ao vale.","🌬️"]]},
+{id:5,title:"O Vale do Novo Lar",desc:"A Capivarinha finalmente encontrou o vale. Restam três desafios para chegar à nova casa e reencontrar sua família.",emoji:"🏡",scene:"valley",levels:[
+["A ponte final","A última ponte está fechada por um enigma. Descubra o número para atravessar.","🌉"],
+["O desafio do guardião","O guardião do vale preparou um desafio difícil. Use tudo o que aprendeu durante a jornada.","🦉"],
+["Um lar para a Capivarinha","A etapa final! Supere o último desafio e conclua a jornada da Capivarinha.","🏆"]]}
 ];
 const storyLevels=chapterData.flatMap(ch=>ch.levels.map((v,i)=>({chapter:ch.id,phase:i+1,title:v[0],text:v[1],emoji:v[2],scene:ch.scene})));
-const storyDifficulties=["muito-facil","muito-facil","facil","facil","facil","normal","normal","normal","dificil","dificil","dificil","muito-dificil","muito-dificil","muito-dificil","muito-dificil"];
+const storyDifficulties=["muito-facil","muito-facil","facil","facil","facil","normal","normal","normal","normal","dificil","dificil","dificil","muito-dificil","muito-dificil","muito-dificil"];
 const fallbackItems={
 capy_classic:{name:"Clássica",category:"Capivarinhas",price:0,emoji:"🐾",image:"/static/icons/capivarinha.png",desperate_image:"/static/icons/desperada.png",death_image:"/static/icons/morte.png",type:"skin"},
 capy_explorer:{name:"Exploradora",category:"Capivarinhas",price:180,emoji:"🧭",image:"/static/icons/exploradora/exploradora.png",desperate_image:"/static/icons/exploradora/exploradora_desesperada.png",death_image:"/static/icons/exploradora/morte_exploradora.png",type:"skin"},
@@ -121,7 +121,7 @@ function renderStory(){
    const complete=playerState.completed_phases.includes(ch.id+"-"+(i+1));
    const unlocked=complete||n===next;
    const diff=names[storyDifficulties[n]];
-   return "<button class='trail-node "+(complete?"complete":unlocked?"current":"locked")+"' "+(!unlocked?"disabled":"")+" data-chapter='"+ch.id+"' data-phase='"+(i+1)+"' aria-label='"+safe(v[0])+"'><span>"+(complete?"✓":v[2])+"</span><b>"+(complete?"Concluído":"Etapa "+(n+1))+"</b><small>"+diff+"</small></button>";
+   return "<button class='trail-node "+(complete?"complete":unlocked?"current":"locked")+"' "+(!unlocked?"disabled":"")+" data-chapter='"+ch.id+"' data-phase='"+(i+1)+"' aria-label='"+safe(v[0])+"'><span>"+(complete?"✓":v[2])+"</span><b>"+(complete?"Concluído":"Nível "+(i+1))+"</b><small>"+diff+"</small></button>";
   }).join("");
   return "<section class='trail-chapter scene-"+ch.scene+" "+(chapterOpen?"":"chapter-locked")+"'><div class='trail-chapter-head'><span class='trail-art'>"+ch.emoji+"</span><div class='trail-chapter-copy'><span class='eyebrow'>CAPÍTULO "+ch.id+" · "+(chapterDone?"CONCLUÍDO":chapterOpen?"EM ANDAMENTO":"BLOQUEADO")+"</span><h2>"+ch.title+"</h2><p>"+ch.desc+"</p><div class='chapter-progress'><span style='width:"+(chapterCompleted/ch.levels.length*100)+"%'></span></div><small>"+chapterCompleted+" de "+ch.levels.length+" etapas</small></div></div><div class='trail-nodes'>"+nodes+"</div></section>";
  }).join("");
@@ -155,7 +155,7 @@ function startStoryPhase(chapter,phase){
  $("#modeLabel").textContent="MODO HISTÓRIA · "+entry.title.toUpperCase();
  $("#storyIntro").classList.remove("hidden");
  $("#storyIntro").className="story-intro scene-"+entry.scene;
- $("#storyIntroChapter").textContent="CAPÍTULO "+chapter+" · ETAPA "+phase+" DE 3";
+ $("#storyIntroChapter").textContent="CAPÍTULO "+chapter+" · NÍVEL "+phase+" DE 3";
  $("#storyIntroTitle").textContent=entry.title;
  $("#storyIntroText").textContent=entry.text;
  $("#message").textContent="Ajude a Capivarinha a avançar nesta jornada!";
