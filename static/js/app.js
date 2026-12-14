@@ -93,7 +93,8 @@ async function loadPlayerState(){
  try{const r=await fetch("/api/state");const d=await r.json();if(!r.ok)throw Error(d.error||"Não foi possível carregar o perfil.");playerState=d;catalog=d.items||fallbackItems;if(!playerState.inventory.includes("capy_classic"))playerState.inventory.push("capy_classic");if(!playerState.equipped||playerState.equipped==="default")playerState.equipped="capy_classic";applyEquippedCapy();}
  catch(e){notify(e.message);}
 }
-function equippedSkin(){return catalog[playerState.equipped]||catalog.capy_classic||fallbackItems.capy_classic;}\nfunction equippedCapyImage(){const item=equippedSkin();return item.image||"/static/icons/capivarinha.png";}\nfunction equippedDesperateImage(){const item=equippedSkin();return item.desperate_image||"/static/icons/desperada.png";}\nfunction equippedDeathImage(){const item=equippedSkin();return item.death_image||"/static/icons/morte.png";}
+function equippedSkin(){return catalog[playerState.equipped]||catalog.capy_classic||fallbackItems.capy_classic;}
+function equippedCapyImage(){const item=equippedSkin();return item.image||"/static/icons/capivarinha.png";}\nfunction equippedDesperateImage(){const item=equippedSkin();return item.desperate_image||"/static/icons/desperada.png";}\nfunction equippedDeathImage(){const item=equippedSkin();return item.death_image||"/static/icons/morte.png";}
 function applyEquippedCapy(){const src=equippedCapyImage();["#trackCapy","#resultCharacter"].forEach(sel=>{const el=$(sel);if(el)el.src=src;});}
 async function stateAction(payload){
  if(!loggedUser)throw Error("Entre na sua conta para salvar o progresso.");
@@ -163,7 +164,7 @@ function renderShop(){
  $("#shopBalance").innerHTML="<b>🪙 "+playerState.coins+" Capicoins</b><span>⭐ Nível "+playerState.level+" · "+playerState.xp+" XP</span>";
  const card=([id,item])=>{
   const owned=playerState.inventory.includes(id),equipped=playerState.equipped===id,locked=!!item.unlock&&!owned;
-  const visualNote=item.image?"Arte clássica original":"Imagem definitiva será adicionada depois";
+  const visualNote=item.image?"Arte da skin":"Arte em preparação";
   return "<article class='shop-card skin-card "+(owned?"owned":"")+(locked?" exclusive":"")+"'><div class='item-art'>"+capyPreview(item)+"</div><span class='eyebrow'>"+safe(item.category)+"</span><h3>"+safe(item.name)+"</h3><p class='skin-note'>"+(equipped?"Em uso":owned?"Desbloqueada":locked?"Recompensa por concluir o Modo História":item.price+" Capicoins")+"</p><small class='skin-art-note'>"+visualNote+"</small><button class='"+(owned?"secondary":"primary")+"' data-item='"+id+"' "+(locked||(!owned&&playerState.coins<item.price)?"disabled":"")+">"+(equipped?"Em uso":owned?"Equipar":locked?"🔒 Exclusiva":"Comprar · "+item.price+" 🪙")+"</button></article>";
  };
  $("#shopItems").innerHTML="<div class='shop-section'><div class='shop-section-heading'><div><span class='eyebrow'>CATÁLOGO</span><h2>Capivarinhas</h2><p>Escolha uma variante para desbloquear. As imagens definitivas serão conectadas quando forem enviadas ao repositório.</p></div><span class='shop-count'>"+available.length+" opções</span></div><div class='shop-grid'>"+available.map(card).join("")+"</div></div><div class='shop-section shop-exclusive-section'><div class='shop-section-heading'><div><span class='eyebrow'>RECOMPENSA ESPECIAL</span><h2>Uma surpresa no final</h2><p>Esta variante não pode ser comprada: é liberada ao concluir toda a história.</p></div></div><div class='shop-grid'>"+exclusive.map(card).join("")+"</div></div>";
