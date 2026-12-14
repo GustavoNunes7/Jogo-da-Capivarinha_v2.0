@@ -113,12 +113,19 @@ def room_view(room):
         "attempts": room["attempts"],
         "last_hint": room.get("last_hint", ""),
         "turn": room.get("turn", 0),
+        "mode": room.get("mode", "dupla"),
+        "turn_player": room.get("players", {}).get(room.get("turn_sid")) if room.get("turn_sid") else None,
+        "winner": room.get("winner"),
     }
 
 @socketio.on("create_room")
 def create_room(data):
     data = data or {}
     difficulty = data.get("difficulty", "normal")
+    mode = data.get("mode", "dupla")
+    if mode not in ("dupla", "versus"):
+        emit("room_error", {"message": "Modo de jogo inválido."})
+        return
     if difficulty not in DIFFICULTIES:
         emit("room_error", {"message": "Dificuldade inválida."})
         return
@@ -128,6 +135,7 @@ def create_room(data):
     name = str(data.get("name") or "Jogador 1")[:20]
     room = {
         "code": code,
+        "mode": mode,
         "difficulty": difficulty,
         "players": {request.sid: name},
         "status": "waiting",
@@ -137,6 +145,8 @@ def create_room(data):
         "used": set(),
         "last_hint": "",
         "turn": 0,
+        "turn_sid": None,
+        "winner": None,
         "recorded": False,
     }
     rooms[code] = room
@@ -159,6 +169,8 @@ def enter_room(data):
         return
     room["players"][request.sid] = str(data.get("name") or "Jogador 2")[:20]
     room["status"] = "playing"
+    if room.get("mode") == "versus":
+        room["turn_sid"] = next(iter(room["players"]))
     join_room(code)
     emit("room_joined", room_view(room))
     emit("game_start", room_view(room), to=code)
@@ -180,6 +192,9 @@ def room_guess(data):
     if not 1 <= value <= 100:
         emit("room_error", {"message": "O número precisa estar entre 1 e 100."})
         return
+    if room.get("mode") == "versus" and room.get("turn_sid") != request.sid:
+        emit("room_error", {"message": "Ainda não é sua vez! Aguarde o outro jogador."})
+        return
     if value in room["used"]:
         emit("room_error", {"message": "Esse número já foi tentado."})
         return
@@ -188,11 +203,17 @@ def room_guess(data):
     room["remaining"] -= 1
     if value == room["target"]:
         room["status"], result, hint = "won", "vitória", "acertou"
+        room["winner"] = room["players"].get(request.sid, "Jogador")
     elif room["remaining"] <= 0:
         room["status"], result, hint = "lost", "derrota", "acabaram"
     else:
         hint = "menor" if value > room["target"] else "maior"
         room["last_hint"], result = hint, "continue"
+        if room.get("mode") == "versus":
+            other_players = [sid for sid in room["players"] if sid != request.sid]
+            if other_players:
+                room["turn_sid"] = other_players[0]
+                room["turn"] += 1
     emit("room_guess_result", {
         "result": result,
         "value": value,
@@ -201,6 +222,8 @@ def room_guess(data):
         "attempts": room["attempts"],
         "target": room["target"] if room["status"] in ("won", "lost") else None,
         "player": room["players"].get(request.sid, "Jogador"),
+        "winner": room.get("winner"),
+        "mode": room.get("mode", "dupla"),
     }, to=code)
     emit("room_update", room_view(room), to=code)
 
