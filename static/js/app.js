@@ -336,42 +336,7 @@ $("#openStory").onclick=async()=>{if(!await requireAccount())return;await refres
 $("#openShop").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("shop")};
 $("#openProfile").onclick=async()=>{if(!await requireAccount())return;await refreshHub();screen("profile")};
 $("#openOnline").onclick=async()=>{if(!await requireAccount())return;screen("online")};
-initAccount();  socket.on("room_created",r=>{roomCode=r.code;player=$("#hostName").value.trim()||"Jogador";renderRoomLobby(r);});
-  socket.on("room_joined",r=>{roomCode=r.code;player=$("#guestName").value.trim()||"Jogador 2";renderRoomLobby(r);});
-  socket.on("game_start",r=>{
-  roomCode=r.code;onlineMode=true;game={level:r.difficulty,remaining:r.remaining,attempts:0,used:[],done:false,mode:r.mode};
-  resetGameUI(true);screen("game");
-  $("#message").textContent=r.mode==="versus"?"Versus iniciado! Cada jogador joga no próprio ritmo.":"Parceiro conectado! Salvem a Capivarinha juntos.";
-  notify(r.mode==="versus"?"Valendo! Quem acertar primeiro vence.":"Parceiro conectado! Boa missão!");
- });
- socket.on("room_update",r=>{
-  if(r.status==="waiting"){$("#roomStatus").classList.remove("hidden");$("#roomStatus").innerHTML="<b>SALA "+safe(r.code)+"</b><br>Aguardando outro jogador..."}
-  if(r.status==="playing"){$("#roomStatus").classList.add("hidden");if(game&&!game.done&&r.mode==="dupla"){$("#remaining").textContent=r.remaining;$("#attemptLabel").textContent=r.attempts+" palpite(s) compartilhados"}}
- });
- socket.on("room_guess_result",d=>{
-  if(!game||game.done)return;
-  if(d.mode==="versus"){
-   if(d.player===player){game.remaining=d.remaining;game.attempts=d.attempts;game.used.push(d.value);$("#remaining").textContent=d.remaining;$("#attemptLabel").textContent=d.attempts+" de você"}
-   $("#message").textContent=d.player+" tentou "+d.value+". "+(d.hint==="menor"?"O segredo é menor.":"O segredo é maior.");
-  }else{
-   game.remaining=d.remaining;game.attempts=d.attempts;game.used.push(d.value);
-   $("#remaining").textContent=d.remaining;$("#attemptLabel").textContent=d.attempts+" palpite(s) compartilhados";
-   $("#message").textContent=d.player+" tentou "+d.value+".";
-  }
-  addHistory(d.value);
-  if(d.result==="vitória"||d.result==="derrota"){
-   game.target=d.target;game.done=false;
-   const won=d.result==="vitória"&&(d.mode!=="versus"||d.winner===player);
-   $("#hintBox").textContent=d.mode==="versus"?(d.winner?"🏆 "+d.winner+" venceu o Versus!":"As chances dos dois acabaram."):(d.result==="vitória"?"🎉 Número encontrado!":"As chances acabaram.");
-   $("#message").textContent=d.mode==="versus"?(d.winner===player?"Você venceu! A Capivarinha foi salva!":d.winner+" venceu a partida."):(d.result==="vitória"?"Vocês salvaram a Capivarinha!":"A missão terminou.");
-   finish(won);return;
-  }
-  sound(d.hint);
-  $("#hintBox").className="hint-box "+(d.hint==="menor"?"hint-high":"hint-low");
-  $("#hintBox").textContent=(d.hint==="menor"?"⬇️ O número secreto é MENOR.":"⬆️ O número secreto é MAIOR.")+(d.mode==="versus"?" Palpite de "+d.player+".":" Palpite de "+d.player+".");
-  moveCar();
- });
-}
+initAccount();
 
 $("#roomCode").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5));
 syncSettings();loadRecords();
