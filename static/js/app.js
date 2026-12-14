@@ -117,7 +117,7 @@ function connect(){
  socket.on("room_guess_result",d=>{
   if(!game||game.done)return;
   if(d.mode==="versus"){
-   if(d.player===player){
+   if(d.is_my_guess){
     game.remaining=d.player_remaining;game.attempts=d.attempts;game.used.push(d.value);
     $("#remaining").textContent=d.player_remaining;$("#attemptLabel").textContent=d.attempts+" palpite(s) seus";
     if(d.player_out){$("#guessInput").disabled=true;$("#guessButton").disabled=true;$("#message").textContent="Você ficou sem chances. Aguardando o adversário terminar…";$("#resultEyebrow").textContent="FIM DE JOGO";$("#resultTitle").textContent="Suas chances acabaram!";$("#resultText").textContent="Você não conseguiu encontrar o número secreto. Aguarde o resultado do adversário.";$("#rewardNote").textContent="⏳ Aguardando adversário…";$("#resultAttempts").textContent=game.attempts;$("#resultDifficulty").textContent=names[game.level];$("#resultNumber").textContent=d.target??"—";$("#resultConfetti").textContent="💚 🌿 💚";$("#resultCharacter").src=equippedDeathImage();$("#resultCharacter").alt="Lápide da Capivarinha";const grave=$("#trackCapy");grave.onerror=()=>{grave.onerror=null;grave.src="/static/icons/morte.png"};grave.src=equippedDeathImage();grave.alt="Lápide da Capivarinha";grave.classList.remove("capy-alarm","saved");$("#raceTrack").classList.add("online-defeated","danger","near");$("#trackCar").classList.remove("car-lunge");$("#trackCar").style.left="84%";$("#encouragement").textContent="O carro passou. Aguarde o resultado do adversário.";$("#again").classList.add("hidden");$("#toHome").textContent="SAIR";$("#toHome").classList.remove("hidden");screen("result")}
@@ -129,7 +129,7 @@ function connect(){
    $("#message").textContent=d.player+" tentou "+d.value+".";
    if(d.result==="continue")setOnlineTurn(d.current_turn,d.is_my_turn);
   }
-  if(d.mode!=="versus"||d.player===player)addHistory(d.value);
+  if(d.mode!=="versus"||d.is_my_guess)addHistory(d.value);
   if(d.result==="vitória"||d.result==="derrota"){
    game.target=d.target;game.done=false;
    const won=d.result==="vitória"&&(d.mode!=="versus"||d.winner===player);
@@ -147,11 +147,14 @@ function connect(){
    }
    finish(won);return;
   }
-  sound(d.hint);
-  $("#hintBox").className="hint-box "+(d.hint==="menor"?"hint-high":"hint-low");
-  $("#hintBox").textContent=(d.hint==="menor"?"⬇️ O número secreto é MENOR.":"⬆️ O número secreto é MAIOR.")+" Palpite de "+d.player+".";
-  if(d.mode==="versus"&&d.player===player&&d.player_out)$("#hintBox").textContent="⏳ Suas chances acabaram. Aguarde o adversário.";
-  if(!(d.mode==="versus"&&d.player===player&&d.player_out))moveCar();
+  const showOwnFeedback=d.mode!=="versus"||d.is_my_guess;
+  if(showOwnFeedback){
+   sound(d.hint);
+   $("#hintBox").className="hint-box "+(d.hint==="menor"?"hint-high":"hint-low");
+   $("#hintBox").textContent=d.hint==="menor"?"⬇️ O número secreto é MENOR.":"⬆️ O número secreto é MAIOR.";
+   if(d.mode==="versus"&&d.is_my_guess&&d.player_out)$("#hintBox").textContent="⏳ Suas chances acabaram. Aguarde o adversário.";
+   if(!(d.mode==="versus"&&d.is_my_guess&&d.player_out))moveCar();
+  }
  });
 }
 
