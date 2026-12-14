@@ -112,19 +112,24 @@ function renderStory(){
  const next=current<0?total:current;
  const percent=Math.round(done/total*100);
  $("#storyProgress").innerHTML="<div class='story-progress-copy'><b>🌟 "+done+" de "+total+" etapas concluídas</b><span>"+percent+"% da jornada · ⭐ Nível "+playerState.level+" · 🪙 "+playerState.coins+" Capicoins</span></div><div class='story-progress-track' role='progressbar' aria-valuenow='"+percent+"' aria-valuemin='0' aria-valuemax='100'><span style='width:"+percent+"%'></span></div>";
- $("#chapterMap").innerHTML=chapterData.map(ch=>{
+ const alignments=["center","right","center","left","center"];
+ $("#chapterMap").innerHTML="<div class='trail-journey'>"+chapterData.map(ch=>{
   const chapterDone=ch.levels.every((_,i)=>playerState.completed_phases.includes(ch.id+"-"+(i+1)));
   const chapterOpen=ch.id<=playerState.chapter;
   const chapterCompleted=ch.levels.filter((_,i)=>playerState.completed_phases.includes(ch.id+"-"+(i+1))).length;
+  const status=chapterDone?"CONCLUÍDO":chapterOpen?"EM ANDAMENTO":"BLOQUEADO";
   const nodes=ch.levels.map((v,i)=>{
    const n=storyLevels.findIndex(x=>x.chapter===ch.id&&x.phase===i+1);
    const complete=playerState.completed_phases.includes(ch.id+"-"+(i+1));
    const unlocked=complete||n===next;
    const diff=names[storyDifficulties[n]];
-   return "<button class='trail-node "+(complete?"complete":unlocked?"current":"locked")+"' "+(!unlocked?"disabled":"")+" data-chapter='"+ch.id+"' data-phase='"+(i+1)+"' aria-label='"+safe(v[0])+"'><span>"+(complete?"✓":v[2])+"</span><b>"+(complete?"Concluído":"Nível "+(i+1))+"</b><small>"+diff+"</small></button>";
+   const state=complete?"complete":unlocked?"current":"locked";
+   const align=alignments[(n)%alignments.length];
+   const decoration=ch.scene==="forest"?"🌳":ch.scene==="road"?"🪧":ch.scene==="river"?"🌊":ch.scene==="mountain"?"🌲":"🌼";
+   return "<div class='trail-step-row align-"+align+"'><span class='trail-decoration' aria-hidden='true'>"+decoration+"</span><button class='trail-node "+state+"' "+(!unlocked?"disabled":"")+" data-chapter='"+ch.id+"' data-phase='"+(i+1)+"' aria-label='"+safe(v[0])+" · "+(complete?"Concluído":unlocked?"Jogar":"Bloqueado")+"'><span class='trail-node-icon'>"+(complete?"✓":v[2])+"</span><b>"+(complete?"Concluído":"Nível "+(i+1))+"</b><small>"+safe(diff)+"</small></button></div>";
   }).join("");
-  return "<section class='trail-chapter scene-"+ch.scene+" "+(chapterOpen?"":"chapter-locked")+"'><div class='trail-chapter-head'><span class='trail-art'>"+ch.emoji+"</span><div class='trail-chapter-copy'><span class='eyebrow'>CAPÍTULO "+ch.id+" · "+(chapterDone?"CONCLUÍDO":chapterOpen?"EM ANDAMENTO":"BLOQUEADO")+"</span><h2>"+ch.title+"</h2><p>"+ch.desc+"</p><div class='chapter-progress'><span style='width:"+(chapterCompleted/ch.levels.length*100)+"%'></span></div><small>"+chapterCompleted+" de "+ch.levels.length+" etapas</small></div></div><div class='trail-nodes'>"+nodes+"</div></section>";
- }).join("");
+  return "<section class='trail-chapter-banner scene-"+ch.scene+" "+(chapterOpen?"":"chapter-locked")+"'><div class='trail-banner-art' aria-hidden='true'>"+ch.emoji+"</div><div class='trail-banner-copy'><div class='trail-banner-meta'><span class='eyebrow'>CAPÍTULO "+ch.id+"</span><span class='chapter-status "+(chapterDone?"is-done":chapterOpen?"is-active":"is-locked")+"'>"+status+"</span></div><h2>"+safe(ch.title)+"</h2><p>"+safe(ch.desc)+"</p><div class='chapter-progress'><span style='width:"+(chapterCompleted/ch.levels.length*100)+"%'></span></div><small>"+chapterCompleted+" de "+ch.levels.length+" etapas</small></div></section><div class='trail-level-group scene-"+ch.scene+"'>"+nodes+"</div>";
+ }).join("")+"</div>";
  document.querySelectorAll(".trail-node.current,.trail-node.complete").forEach(b=>b.onclick=()=>startStoryPhase(Number(b.dataset.chapter),Number(b.dataset.phase)));
 }
 const soloScenarios=[
