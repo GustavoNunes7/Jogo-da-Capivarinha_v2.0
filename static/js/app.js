@@ -152,13 +152,20 @@ function startStoryPhase(chapter,phase){
  $("#storyIntroText").textContent=entry.text;
  $("#message").textContent="Ajude a Capivarinha a avançar nesta jornada!";
 }
+function capyPreview(item){return item.image?"<img src='"+safe(item.image)+"' alt='"+safe(item.name)+"'>":"<span>"+safe(item.emoji||"✨")+"</span>";}
 function renderShop(){
  $("#shopBalance").innerHTML="<b>🪙 "+playerState.coins+" Capicoins</b><span>Nível "+playerState.level+" · "+playerState.xp+" XP</span>";
- $("#shopItems").innerHTML=Object.entries(catalog).map(([id,item])=>{
+ $("#shopItems").innerHTML=Object.entries(catalog).filter(([id,item])=>item.type==="skin").map(([id,item])=>{
  const owned=playerState.inventory.includes(id),equipped=playerState.equipped===id;
- return "<article class='shop-card'><div class='item-art'>"+item.emoji+"</div><span class='eyebrow'>"+item.category+"</span><h3>"+item.name+"</h3><p>"+(owned?"Item desbloqueado":item.price+" Capicoins")+"</p><button class='"+(owned?"secondary":"primary")+"' data-item='"+id+"' "+(!owned&&playerState.coins<item.price?"disabled":"")+">"+(equipped?"Equipado":owned?"Equipar": "Comprar")+"</button></article>";
+ return "<article class='shop-card skin-card'><div class='item-art'>"+capyPreview(item)+"</div><span class='eyebrow'>"+safe(item.category)+"</span><h3>"+safe(item.name)+"</h3><p>"+(equipped?"Em uso":owned?"Desbloqueada":item.price+" Capicoins")+"</p><button class='"+(owned?"secondary":"primary")+"' data-item='"+id+"' "+(!owned&&playerState.coins<item.price?"disabled":"")+">"+(equipped?"Em uso":owned?"Equipar":"Comprar · "+item.price+" 🪙")+"</button></article>";
  }).join("");
- document.querySelectorAll("[data-item]").forEach(b=>b.onclick=async()=>{const id=b.dataset.item;try{await stateAction({action:playerState.inventory.includes(id)?"equip":"buy",item:id});renderShop();notify(playerState.equipped===id?"Visual equipado!":"Item comprado!");}catch(e){notify(e.message);}});
+ document.querySelectorAll("[data-item]").forEach(b=>b.onclick=async()=>{const id=b.dataset.item;try{if(!playerState.inventory.includes(id)){await stateAction({action:"buy",item:id});notify("Nova capivarinha desbloqueada!");}else{await stateAction({action:"equip",item:id});notify("Capivarinha equipada!");}applyEquippedCapy();renderShop();renderWardrobe();}catch(e){notify(e.message);}});
+}
+function renderWardrobe(){
+ const current=catalog[playerState.equipped]||catalog.capy_classic;
+ $("#wardrobeCurrent").innerHTML="<div class='wardrobe-preview'>"+capyPreview(current)+"</div><div><span class='eyebrow'>VISUAL ATUAL</span><h2>"+safe(current.name)+"</h2><p>Sua companheira está pronta para a próxima missão.</p></div>";
+ $("#wardrobeItems").innerHTML=Object.entries(catalog).filter(([id,item])=>item.type==="skin"&&playerState.inventory.includes(id)).map(([id,item])=>"<article class='wardrobe-card "+(playerState.equipped===id?"selected":"")+"'><div class='wardrobe-art'>"+capyPreview(item)+"</div><b>"+safe(item.name)+"</b><button class='"+(playerState.equipped===id?"secondary":"primary")+"' data-wardrobe='"+id+"' "+(playerState.equipped===id?"disabled":"")+">"+(playerState.equipped===id?"Em uso":"Equipar")+"</button></article>").join("");
+ document.querySelectorAll("[data-wardrobe]").forEach(b=>b.onclick=async()=>{try{await stateAction({action:"equip",item:b.dataset.wardrobe});applyEquippedCapy();renderWardrobe();renderShop();notify("Visual alterado!");}catch(e){notify(e.message);}});
 }
 function renderProfile(){
  $("#profileContent").innerHTML="<b>🪙 "+playerState.coins+" Capicoins</b><span>⭐ Nível "+playerState.level+"</span><span>✨ "+playerState.xp+" XP</span><span>📖 Capítulo "+playerState.chapter+"/5</span><span>🎒 "+Math.max(0,playerState.inventory.length-1)+" itens</span>";
