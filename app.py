@@ -36,8 +36,12 @@ def init_db():
             difficulty TEXT NOT NULL,
             result TEXT NOT NULL,
             attempts INTEGER NOT NULL,
-            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            user_id INTEGER
         )""")
+        record_columns = {row["name"] for row in con.execute("PRAGMA table_info(records)")}
+        if "user_id" not in record_columns:
+            con.execute("ALTER TABLE records ADD COLUMN user_id INTEGER")
         con.execute("""CREATE TABLE IF NOT EXISTS player_state (
             player_key TEXT PRIMARY KEY,
             coins INTEGER NOT NULL DEFAULT 0,
@@ -74,10 +78,14 @@ def add_record():
         attempts = max(0, min(10, int(data.get("attempts", 0))))
     except (TypeError, ValueError):
         return jsonify(error="Tentativas inválidas."), 400
+    user = current_user()
+    if not user:
+        return jsonify(error="Entre na sua conta para registrar a partida."), 401
+    player = user["name"]
     with connection() as con:
         con.execute(
-            "INSERT INTO records(player,difficulty,result,attempts) VALUES(?,?,?,?)",
-            (player, difficulty, result, attempts)
+            "INSERT INTO records(player,difficulty,result,attempts,user_id) VALUES(?,?,?,?,?)",
+            (player, difficulty, result, attempts, user["id"])
         )
     return jsonify(ok=True)
 
