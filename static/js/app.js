@@ -94,7 +94,8 @@ async function loadPlayerState(){
  catch(e){notify(e.message);}
 }
 function equippedSkin(){return catalog[playerState.equipped]||catalog.capy_classic||fallbackItems.capy_classic;}
-function equippedCapyImage(){const item=equippedSkin();return item.image||"/static/icons/capivarinha.png";}\nfunction equippedDesperateImage(){const item=equippedSkin();return item.desperate_image||"/static/icons/desperada.png";}\nfunction equippedDeathImage(){const item=equippedSkin();return item.death_image||"/static/icons/morte.png";}
+function equippedCapyImage(){const item=equippedSkin();return item.image||"/static/icons/capivarinha.png";}
+function equippedDesperateImage(){const item=equippedSkin();return item.desperate_image||"/static/icons/desperada.png";}\nfunction equippedDeathImage(){const item=equippedSkin();return item.death_image||"/static/icons/morte.png";}
 function applyEquippedCapy(){const src=equippedCapyImage();["#trackCapy","#resultCharacter"].forEach(sel=>{const el=$(sel);if(el)el.src=src;});}
 async function stateAction(payload){
  if(!loggedUser)throw Error("Entre na sua conta para salvar o progresso.");
