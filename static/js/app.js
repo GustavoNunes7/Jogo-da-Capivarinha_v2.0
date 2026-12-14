@@ -76,25 +76,17 @@ const chapterData=[
 const storyLevels=chapterData.flatMap(ch=>ch.levels.map((v,i)=>({chapter:ch.id,phase:i+1,title:v[0],text:v[1],emoji:v[2],scene:ch.scene})));
 const storyDifficulties=["muito-facil","muito-facil","facil","facil","facil","normal","normal","normal","dificil","dificil","dificil","muito-dificil","muito-dificil","muito-dificil","muito-dificil"];
 const fallbackItems={
-capy_classic:{name:"Capivarinha Clássica",category:"Capivarinhas",price:0,emoji:"🦫",image:"/static/icons/capy_classic.svg",type:"skin"},
-capy_explorer:{name:"Capivarinha Exploradora",category:"Capivarinhas",price:180,emoji:"🧢",image:"/static/icons/capy_explorer.svg",type:"skin"},
-capy_forest:{name:"Capivarinha da Floresta",category:"Capivarinhas",price:260,emoji:"🌿",image:"/static/icons/capy_forest.svg",type:"skin"},
-capy_golden:{name:"Capivarinha Dourada",category:"Capivarinhas",price:600,emoji:"✨",image:"/static/icons/capy_golden.svg",type:"skin"},
-capy_night:{name:"Capivarinha Noturna",category:"Capivarinhas",price:420,emoji:"🌙",image:"/static/icons/capy_night.svg",type:"skin"},
-capy_magic:{name:"Mágico",category:"Capivarinhas",price:300,emoji:"🎩",image:"/static/icons/capy_magic.svg",type:"skin"},
-capy_clown:{name:"Palhaço",category:"Capivarinhas",price:280,emoji:"🤡",image:"/static/icons/capy_clown.svg",type:"skin"},
-capy_green:{name:"Capivara Verde",category:"Capivarinhas",price:350,emoji:"💚",image:"/static/icons/capy_green.svg",type:"skin"},
-capy_gamer:{name:"Gamer",category:"Capivarinhas",price:400,emoji:"🎮",image:"/static/icons/capy_gamer.svg",type:"skin"},
-capy_aquatic:{name:"Aquático",category:"Capivarinhas",price:450,emoji:"🌊",image:"/static/icons/capy_aquatic.svg",type:"skin"},
-capy_climber:{name:"Escaladora de Montanhas",category:"Capivarinhas",price:500,emoji:"⛰️",image:"/static/icons/capy_climber.svg",type:"skin"},
-capy_br:{name:"Capivarinha BR",category:"Capivarinhas",price:550,emoji:"🇧🇷",image:"/static/icons/capy_br.svg",type:"skin"},
-capy_golden:{name:"Dourada",category:"Capivarinhas",price:0,emoji:"✨",image:"/static/icons/capy_golden.svg",type:"skin",unlock:"story_complete"},
-explorer_hat:{name:"Chapéu de Explorador",category:"Chapéus",price:120,emoji:"🤠"},
-round_glasses:{name:"Óculos Redondos",category:"Acessórios",price:90,emoji:"🤓"},
-green_scarf:{name:"Cachecol Verde",category:"Acessórios",price:150,emoji:"🧣"},
-adventure_pack:{name:"Mochila Aventureira",category:"Acessórios",price:220,emoji:"🎒"},
-golden_crown:{name:"Coroa Dourada",category:"Visuais",price:500,emoji:"👑"},
-leaf_friend:{name:"Companheiro Folhinha",category:"Companheiros",price:350,emoji:"🐦"}
+capy_classic:{name:"Clássica",category:"Capivarinhas",price:0,emoji:"🐾",image:"/static/icons/capivarinha.png",type:"skin"},
+capy_explorer:{name:"Exploradora",category:"Capivarinhas",price:180,emoji:"🧭",type:"skin"},
+capy_magic:{name:"Mágico",category:"Capivarinhas",price:300,emoji:"🎩",type:"skin"},
+capy_clown:{name:"Palhaço",category:"Capivarinhas",price:280,emoji:"🤡",type:"skin"},
+capy_green:{name:"Capivara Verde",category:"Capivarinhas",price:350,emoji:"💚",type:"skin"},
+capy_forest:{name:"Floresta",category:"Capivarinhas",price:260,emoji:"🌿",type:"skin"},
+capy_gamer:{name:"Gamer",category:"Capivarinhas",price:400,emoji:"🎮",type:"skin"},
+capy_aquatic:{name:"Aquático",category:"Capivarinhas",price:450,emoji:"🌊",type:"skin"},
+capy_climber:{name:"Escaladora de Montanhas",category:"Capivarinhas",price:500,emoji:"⛰️",type:"skin"},
+capy_br:{name:"Capivarinha BR",category:"Capivarinhas",price:550,emoji:"🇧🇷",type:"skin"},
+capy_golden:{name:"Dourada",category:"Capivarinhas",price:0,emoji:"✨",type:"skin",unlock:"story_complete"}
 };
 async function loadPlayerState(){
  if(!loggedUser){catalog=fallbackItems;return;}
@@ -102,28 +94,31 @@ async function loadPlayerState(){
  catch(e){notify(e.message);}
 }
 function equippedCapyImage(){const item=catalog[playerState.equipped];return item&&item.image?item.image:"/static/icons/capivarinha.png";}
-function applyEquippedCapy(){const src=equippedCapyImage();["#trackCapy","#resultCharacter","#heroCapy"].forEach(sel=>{const el=$(sel);if(el)el.src=src;});}
+function applyEquippedCapy(){const src=equippedCapyImage();["#trackCapy","#resultCharacter"].forEach(sel=>{const el=$(sel);if(el)el.src=src;});}
 async function stateAction(payload){
  if(!loggedUser)throw Error("Entre na sua conta para salvar o progresso.");
  const r=await fetch("/api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
  const d=await r.json();if(!r.ok)throw Error(d.error||"Não foi possível salvar.");playerState=d;catalog=d.items||catalog;return d;
 }
 function renderStory(){
- const total=storyLevels.length,done=playerState.completed_phases.length;
+ const total=storyLevels.length;
+ const done=playerState.completed_phases.length;
  const current=storyLevels.findIndex(x=>!playerState.completed_phases.includes(x.chapter+"-"+x.phase));
  const next=current<0?total:current;
- $("#storyProgress").innerHTML="<b>🌟 "+done+" de "+total+" etapas concluídas</b><span>⭐ Nível "+playerState.level+" · 🪙 "+playerState.coins+" Capicoins</span>";
+ const percent=Math.round(done/total*100);
+ $("#storyProgress").innerHTML="<div class='story-progress-copy'><b>🌟 "+done+" de "+total+" etapas concluídas</b><span>"+percent+"% da jornada · ⭐ Nível "+playerState.level+" · 🪙 "+playerState.coins+" Capicoins</span></div><div class='story-progress-track' role='progressbar' aria-valuenow='"+percent+"' aria-valuemin='0' aria-valuemax='100'><span style='width:"+percent+"%'></span></div>";
  $("#chapterMap").innerHTML=chapterData.map(ch=>{
   const chapterDone=ch.levels.every((_,i)=>playerState.completed_phases.includes(ch.id+"-"+(i+1)));
   const chapterOpen=ch.id<=playerState.chapter;
+  const chapterCompleted=ch.levels.filter((_,i)=>playerState.completed_phases.includes(ch.id+"-"+(i+1))).length;
   const nodes=ch.levels.map((v,i)=>{
    const n=storyLevels.findIndex(x=>x.chapter===ch.id&&x.phase===i+1);
    const complete=playerState.completed_phases.includes(ch.id+"-"+(i+1));
    const unlocked=complete||n===next;
    const diff=names[storyDifficulties[n]];
-   return "<button class='trail-node "+(complete?"complete":unlocked?"current":"locked")+"' "+(!unlocked?"disabled":"")+" data-chapter='"+ch.id+"' data-phase='"+(i+1)+"' aria-label='"+safe(v[0])+"'><span>"+(complete?"✓":v[2])+"</span><b>"+(complete?"Concluído": "Etapa "+(n+1))+"</b><small>"+diff+"</small></button>";
+   return "<button class='trail-node "+(complete?"complete":unlocked?"current":"locked")+"' "+(!unlocked?"disabled":"")+" data-chapter='"+ch.id+"' data-phase='"+(i+1)+"' aria-label='"+safe(v[0])+"'><span>"+(complete?"✓":v[2])+"</span><b>"+(complete?"Concluído":"Etapa "+(n+1))+"</b><small>"+diff+"</small></button>";
   }).join("");
-  return "<section class='trail-chapter scene-"+ch.scene+" "+(chapterOpen?"":"chapter-locked")+"'><div class='trail-chapter-head'><span class='trail-art'>"+ch.emoji+"</span><div><span class='eyebrow'>CAPÍTULO "+ch.id+" · "+(chapterDone?"CONCLUÍDO":chapterOpen?"EM ANDAMENTO":"BLOQUEADO")+"</span><h2>"+ch.title+"</h2><p>"+ch.desc+"</p></div></div><div class='trail-nodes'>"+nodes+"</div></section>";
+  return "<section class='trail-chapter scene-"+ch.scene+" "+(chapterOpen?"":"chapter-locked")+"'><div class='trail-chapter-head'><span class='trail-art'>"+ch.emoji+"</span><div class='trail-chapter-copy'><span class='eyebrow'>CAPÍTULO "+ch.id+" · "+(chapterDone?"CONCLUÍDO":chapterOpen?"EM ANDAMENTO":"BLOQUEADO")+"</span><h2>"+ch.title+"</h2><p>"+ch.desc+"</p><div class='chapter-progress'><span style='width:"+(chapterCompleted/ch.levels.length*100)+"%'></span></div><small>"+chapterCompleted+" de "+ch.levels.length+" etapas</small></div></div><div class='trail-nodes'>"+nodes+"</div></section>";
  }).join("");
  document.querySelectorAll(".trail-node.current,.trail-node.complete").forEach(b=>b.onclick=()=>startStoryPhase(Number(b.dataset.chapter),Number(b.dataset.phase)));
 }
@@ -160,13 +155,18 @@ function startStoryPhase(chapter,phase){
  $("#storyIntroText").textContent=entry.text;
  $("#message").textContent="Ajude a Capivarinha a avançar nesta jornada!";
 }
-function capyPreview(item){return item.image?"<img src='"+safe(item.image)+"' alt='"+safe(item.name)+"'>":"<span>"+safe(item.emoji||"✨")+"</span>";}
+function capyPreview(item){return item.image?"<img src='"+safe(item.image)+"' alt='"+safe(item.name)+"'>":"<span class='skin-placeholder' aria-hidden='true'>"+safe(item.emoji||"🐾")+"</span>";}
 function renderShop(){
- $("#shopBalance").innerHTML="<b>🪙 "+playerState.coins+" Capicoins</b><span>Nível "+playerState.level+" · "+playerState.xp+" XP</span>";
- $("#shopItems").innerHTML=Object.entries(catalog).filter(([id,item])=>item.type==="skin").map(([id,item])=>{
- const owned=playerState.inventory.includes(id),equipped=playerState.equipped===id,locked=!!item.unlock&&!owned;
- return "<article class='shop-card skin-card'><div class='item-art'>"+capyPreview(item)+"</div><span class='eyebrow'>"+safe(item.category)+"</span><h3>"+safe(item.name)+"</h3><p>"+(equipped?"Em uso":owned?"Desbloqueada":locked?"Zere o Modo História para desbloquear":item.price+" Capicoins")+"</p><button class='"+(owned?"secondary":"primary")+"' data-item='"+id+"' "+(locked||(!owned&&playerState.coins<item.price)?"disabled":"")+">"+(equipped?"Em uso":owned?"Equipar":locked?"🔒 Exclusiva":"Comprar · "+item.price+" 🪙")+"</button></article>";
- }).join("");
+ const skins=Object.entries(catalog).filter(([id,item])=>item.type==="skin");
+ const available=skins.filter(([id,item])=>!item.unlock);
+ const exclusive=skins.filter(([id,item])=>!!item.unlock);
+ $("#shopBalance").innerHTML="<b>🪙 "+playerState.coins+" Capicoins</b><span>⭐ Nível "+playerState.level+" · "+playerState.xp+" XP</span>";
+ const card=([id,item])=>{
+  const owned=playerState.inventory.includes(id),equipped=playerState.equipped===id,locked=!!item.unlock&&!owned;
+  const visualNote=item.image?"Arte clássica original":"Imagem definitiva será adicionada depois";
+  return "<article class='shop-card skin-card "+(owned?"owned":"")+(locked?" exclusive":"")+"'><div class='item-art'>"+capyPreview(item)+"</div><span class='eyebrow'>"+safe(item.category)+"</span><h3>"+safe(item.name)+"</h3><p class='skin-note'>"+(equipped?"Em uso":owned?"Desbloqueada":locked?"Recompensa por concluir o Modo História":item.price+" Capicoins")+"</p><small class='skin-art-note'>"+visualNote+"</small><button class='"+(owned?"secondary":"primary")+"' data-item='"+id+"' "+(locked||(!owned&&playerState.coins<item.price)?"disabled":"")+">"+(equipped?"Em uso":owned?"Equipar":locked?"🔒 Exclusiva":"Comprar · "+item.price+" 🪙")+"</button></article>";
+ };
+ $("#shopItems").innerHTML="<div class='shop-section'><div class='shop-section-heading'><div><span class='eyebrow'>CATÁLOGO</span><h2>Capivarinhas</h2><p>Escolha uma variante para desbloquear. As imagens definitivas serão conectadas quando forem enviadas ao repositório.</p></div><span class='shop-count'>"+available.length+" opções</span></div><div class='shop-grid'>"+available.map(card).join("")+"</div></div><div class='shop-section shop-exclusive-section'><div class='shop-section-heading'><div><span class='eyebrow'>RECOMPENSA ESPECIAL</span><h2>Uma surpresa no final</h2><p>Esta variante não pode ser comprada: é liberada ao concluir toda a história.</p></div></div><div class='shop-grid'>"+exclusive.map(card).join("")+"</div></div>";
  document.querySelectorAll("[data-item]").forEach(b=>b.onclick=async()=>{const id=b.dataset.item;try{if(!playerState.inventory.includes(id)){await stateAction({action:"buy",item:id});notify("Nova capivarinha desbloqueada!");}else{await stateAction({action:"equip",item:id});notify("Capivarinha equipada!");}applyEquippedCapy();renderShop();renderWardrobe();}catch(e){notify(e.message);}});
 }
 function renderWardrobe(){
