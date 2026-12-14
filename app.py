@@ -118,7 +118,7 @@ def room_view(room):
         "players": players, "status": room["status"], "is_host": room.get("host_sid") == request.sid,
         "remaining": room["remaining"], "attempts": room["attempts"],
         "last_hint": room.get("last_hint", ""), "mode": room.get("mode", "dupla"),
-        "winner": room.get("winner"), "player_stats": {
+        "winner": room.get("winner"), "current_turn": room.get("players", {}).get(room.get("current_turn")), "is_my_turn": room.get("current_turn") == request.sid, "player_stats": {
             room["players"][sid]: {
                 "remaining": stats.get("remaining", 0),
                 "attempts": stats.get("attempts", 0)
@@ -143,7 +143,7 @@ def create_room(data):
         "code": code, "mode": mode, "difficulty": difficulty,
         "players": {request.sid: name}, "host_sid": request.sid, "status": "waiting",
         "remaining": limit, "target": random.randint(1, 100), "attempts": 0,
-        "used": set(), "last_hint": "", "winner": None, "recorded": False,
+        "used": set(), "last_hint": "", "winner": None, "recorded": False, "current_turn": request.sid,
         "player_stats": {request.sid: {"remaining": limit, "attempts": 0, "used": set()}}
     }
     join_room(code)
@@ -196,8 +196,10 @@ def room_guess(data):
     mode = room.get("mode", "dupla")
     stats = room["player_stats"][request.sid]
     used = stats["used"] if mode == "versus" else room["used"]
+    if mode == "dupla" and request.sid != room.get("current_turn"):
+        emit("room_error", {"message": "Ainda não é sua vez. Aguarde o outro jogador."}); return
     if value in used:
-        emit("room_error", {"message": "Você já tentou esse número."}); return
+        emit("room_error", {"message": "Esse número já foi tentado."}); return
     used.add(value)
     stats["attempts"] += 1
     stats["remaining"] -= 1
@@ -222,13 +224,15 @@ def room_guess(data):
         result = "continue"
         hint = "menor" if value > room["target"] else "maior"
         room["last_hint"] = hint
+        if mode == "dupla":
+            room["current_turn"] = next(sid for sid in room["players"] if sid != request.sid)
     emit("room_guess_result", {
         "result": result, "value": value, "hint": hint,
         "remaining": remaining if mode == "versus" else room["remaining"],
         "attempts": stats["attempts"] if mode == "versus" else room["attempts"],
         "total_attempts": room["attempts"],
         "target": room["target"] if room["status"] in ("won", "lost") else None,
-        "player": name, "winner": room.get("winner"), "mode": mode,
+        "player": name, "winner": room.get("winner"), "mode": mode, "current_turn": room.get("players", {}).get(room.get("current_turn")),
         "player_stats": room_view(room)["player_stats"],
         "status": room["status"]
     }, to=code)
