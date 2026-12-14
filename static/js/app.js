@@ -156,8 +156,8 @@ function capyPreview(item){return item.image?"<img src='"+safe(item.image)+"' al
 function renderShop(){
  $("#shopBalance").innerHTML="<b>🪙 "+playerState.coins+" Capicoins</b><span>Nível "+playerState.level+" · "+playerState.xp+" XP</span>";
  $("#shopItems").innerHTML=Object.entries(catalog).filter(([id,item])=>item.type==="skin").map(([id,item])=>{
- const owned=playerState.inventory.includes(id),equipped=playerState.equipped===id;
- return "<article class='shop-card skin-card'><div class='item-art'>"+capyPreview(item)+"</div><span class='eyebrow'>"+safe(item.category)+"</span><h3>"+safe(item.name)+"</h3><p>"+(equipped?"Em uso":owned?"Desbloqueada":item.price+" Capicoins")+"</p><button class='"+(owned?"secondary":"primary")+"' data-item='"+id+"' "+(!owned&&playerState.coins<item.price?"disabled":"")+">"+(equipped?"Em uso":owned?"Equipar":"Comprar · "+item.price+" 🪙")+"</button></article>";
+ const owned=playerState.inventory.includes(id),equipped=playerState.equipped===id,locked=!!item.unlock&&!owned;
+ return "<article class='shop-card skin-card'><div class='item-art'>"+capyPreview(item)+"</div><span class='eyebrow'>"+safe(item.category)+"</span><h3>"+safe(item.name)+"</h3><p>"+(equipped?"Em uso":owned?"Desbloqueada":locked?"Zere o Modo História para desbloquear":item.price+" Capicoins")+"</p><button class='"+(owned?"secondary":"primary")+"' data-item='"+id+"' "+(locked||(!owned&&playerState.coins<item.price)?"disabled":"")+">"+(equipped?"Em uso":owned?"Equipar":locked?"🔒 Exclusiva":"Comprar · "+item.price+" 🪙")+"</button></article>";
  }).join("");
  document.querySelectorAll("[data-item]").forEach(b=>b.onclick=async()=>{const id=b.dataset.item;try{if(!playerState.inventory.includes(id)){await stateAction({action:"buy",item:id});notify("Nova capivarinha desbloqueada!");}else{await stateAction({action:"equip",item:id});notify("Capivarinha equipada!");}applyEquippedCapy();renderShop();renderWardrobe();}catch(e){notify(e.message);}});
 }
