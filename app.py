@@ -463,6 +463,19 @@ def update_player_state():
             if item_id not in inventory or item_id not in ITEMS or ITEMS[item_id].get("type") != "skin":
                 return jsonify(error="Você ainda não possui esta capivarinha."), 403
             equipped = item_id
+        elif action == "complete_story":
+            # A campanha atual possui 12 etapas distribuídas em cinco capítulos.
+            required = [f"{chapter}-{phase}" for chapter, count in ((1,3),(2,3),(3,3),(4,2),(5,1)) for phase in range(1,count+1)]
+            rows = con.execute("SELECT completed_phases FROM story_saves WHERE user_id=?", (user["id"],)).fetchall()
+            completed = {marker for row in rows for marker in json.loads(row["completed_phases"])}
+            if not all(marker in completed for marker in required):
+                return jsonify(error="Conclua todas as 12 etapas da história para desbloquear a Capivarinha Dourada."), 403
+            if "story_complete" not in achievements:
+                achievements.append("story_complete")
+                coins += 250
+                xp += 150
+            if "capy_golden" not in inventory:
+                inventory.append("capy_golden")
         elif action == "phase":
             try:
                 chapter_id, phase_id = int(data.get("chapter")), int(data.get("phase"))
