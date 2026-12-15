@@ -1569,7 +1569,7 @@ function renderStory() {
       const s = storySaves.find(x => x.slot === n);
       return "<article class='save-card " + (selectedSave?.slot === n ? "selected" : "") + "'><b>ESPAÇO " + n + "</b>" +
         (s
-          ? "<strong>" + safe(s.name) + "</strong><small>" + s.completed_phases.length + "/15 etapas</small><button data-load='" + n + "' class='primary'>CONTINUAR</button><button data-delete='" + n + "' class='secondary'>EXCLUIR</button>"
+          ? "<strong>" + safe(s.name) + "</strong><small>" + storyLevels.filter(x => s.completed_phases.includes(x.chapter + "-" + x.phase)).length + "/" + storyLevels.length + " etapas</small><button data-load='" + n + "' class='primary'>CONTINUAR</button><button data-delete='" + n + "' class='secondary'>EXCLUIR</button>"
           : "<strong>Espaço vazio</strong><small>Comece uma aventura</small><button data-new='" + n + "' class='primary'>NOVO JOGO</button>") +
         "</article>";
     }).join("") + "</div>";
@@ -1584,7 +1584,7 @@ function renderStory() {
 
   const phases = selectedSave?.completed_phases || [];
   const total = storyLevels.length;
-  const done = phases.length;
+  const done = storyLevels.filter(x => phases.includes(x.chapter + "-" + x.phase)).length;
   const next = storyLevels.findIndex(x => !phases.includes(x.chapter + "-" + x.phase));
   const pct = Math.round((done / total) * 100);
 
