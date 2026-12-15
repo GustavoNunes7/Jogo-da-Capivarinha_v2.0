@@ -356,8 +356,7 @@ def read_player_state(con, key):
     phases = json.loads(row["completed_phases"])
     inventory = json.loads(row["inventory"])
     achievements = json.loads(row["achievements"])
-    # A conclusão da campanha é validada pelos saves do Modo História.
-    # Isso mantém a recompensa consistente mesmo se a chamada do navegador falhar.
+    # Sincroniza o progresso do perfil com todos os saves da campanha.
     if key.startswith("user:"):
         user_id = key.split(":", 1)[1]
         save_rows = con.execute(
@@ -368,29 +367,31 @@ def read_player_state(con, key):
             for save_row in save_rows
             for marker in json.loads(save_row["completed_phases"])
         }
+        phases = list(dict.fromkeys(phases + [m for m in STORY_REQUIRED_PHASES if m in saved_phases]))
+        if any(m in saved_phases for m in STORY_REQUIRED_PHASES) and "first_win" not in achievements:
+            achievements.append("first_win")
         if all(marker in saved_phases for marker in STORY_REQUIRED_PHASES):
-            changed = False
             if "story_complete" not in achievements:
                 achievements.append("story_complete")
-                changed = True
             if "capy_golden" not in inventory:
                 inventory.append("capy_golden")
-                changed = True
-            if changed:
-                con.execute(
-                    "UPDATE player_state SET inventory=?,achievements=?,updated_at=CURRENT_TIMESTAMP WHERE player_key=?",
-                    (json.dumps(inventory), json.dumps(achievements), key)
-                )
-                row = con.execute("SELECT * FROM player_state WHERE player_key=?", (key,)).fetchone()
-    # Recalcula o capítulo a partir das etapas realmente concluídas.
-    # Isso corrige progresso antigo que ficou com o capítulo fora de sincronia.
-    unlocked_chapter = 1
+        # Persiste a sincronização para o perfil, loja e outros dispositivos.
+        con.execute(
+            "UPDATE player_state SET completed_phases=?,inventory=?,achievements=?,updated_at=CURRENT_TIMESTAMP WHERE player_key=?",
+            (json.dumps(phases), json.dumps(inventory), json.dumps(achievements), key)
+        )
+        row = con.execute("SELECT * FROM player_state WHERE player_key=?", (key,)).fetchone()
+    # Recalcula o capítulo com base no progresso sincronizado dos saves.
+    completed_chapters = 0
     for chapter_data in STORY_CHAPTERS:
         if all("{}-{}".format(chapter_data["id"], phase) in phases
                for phase in range(1, chapter_data["phases"] + 1)):
-            unlocked_chapter = min(chapter_data["id"] + 1, len(STORY_CHAPTERS))
+            completed_chapters += 1
         else:
             break
+    unlocked_chapter = min(completed_chapters + 1, len(STORY_CHAPTERS))
+    if completed_chapters == len(STORY_CHAPTERS):
+        unlocked_chapter = len(STORY_CHAPTERS)
     if row["chapter"] != unlocked_chapter:
         con.execute("UPDATE player_state SET chapter=? WHERE player_key=?", (unlocked_chapter, key))
     return {
