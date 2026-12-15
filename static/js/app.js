@@ -1046,6 +1046,7 @@ function renderRoomLobby(r) {
   box.innerHTML =
     "<h2>Sala " + safe(r.code) + "</h2>" +
     "<p>" + (r.mode === "versus" ? "⚔️ Versus" : "🤝 Dupla") + " · " + safe(names[r.difficulty] || r.difficulty) + "</p>" +
+    "<p>🗺️ Pista: " + safe((soloScenarios.find(s => s.id === r.scenario) || soloScenarios[1]).title) + "</p>" +
     "<p>Código para compartilhar: <strong>" + safe(r.code) + "</strong></p>" +
     "<h3>Jogadores (" + r.players.length + "/2)</h3><ul>" + players + (r.players.length < 2 ? "<li>Aguardando outro jogador entrar...</li>" : "") + "</ul>" +
     (r.is_host ? '<button type="button" class="primary full" id="startRoom" ' + (r.players.length < 2 ? "disabled" : "") + '>INICIAR PARTIDA</button>' : "<p>Aguardando o criador iniciar a partida…</p>");
@@ -1086,7 +1087,8 @@ $("#createRoom").onclick = () => {
   runWhenConnected(() => socket.emit("create_room", {
     name: player,
     difficulty: $("#onlineLevel").value,
-    mode: $("#onlineMode").value
+    mode: $("#onlineMode").value,
+    scenario: $("#onlineScenario").value
   }));
 };
 
@@ -1125,9 +1127,10 @@ function connect() {
     game = { level: r.difficulty, remaining: r.remaining, attempts: 0, used: [], done: false, mode: r.mode };
     resetGameUI(true);
     $("#storyIntro").classList.add("hidden");
-    CapivarinhaScenes.setScene("forest", {
+    const onlineTrack = soloScenarios.find(s => s.id === r.scenario) || soloScenarios[1];
+    CapivarinhaScenes.setScene(onlineTrack.scene, {
       animate: false,
-      label: `Modo Online (${r.mode === "versus" ? "Versus" : "Dupla"}) • Sala ${r.code}`
+      label: `Modo Online (${r.mode === "versus" ? "Versus" : "Dupla"}) • ${onlineTrack.title} • Sala ${r.code}`
     });
     screen("game");
     $("#message").textContent = r.mode === "versus"
@@ -1162,9 +1165,10 @@ function connect() {
     game = { level: r.difficulty, remaining: r.remaining, attempts: 0, used: [], done: false, mode: r.mode };
     $("#rematchPanel")?.remove();
     resetGameUI(true);
-    CapivarinhaScenes.setScene("forest", {
+    const onlineTrack = soloScenarios.find(s => s.id === r.scenario) || soloScenarios[1];
+    CapivarinhaScenes.setScene(onlineTrack.scene, {
       animate: true,
-      label: `Revanche (${r.mode === "versus" ? "Versus" : "Dupla"}) • Sala ${r.code}`
+      label: `Revanche (${r.mode === "versus" ? "Versus" : "Dupla"}) • ${onlineTrack.title} • Sala ${r.code}`
     });
     screen("game");
     $("#message").textContent = "Nova rodada iniciada!";
