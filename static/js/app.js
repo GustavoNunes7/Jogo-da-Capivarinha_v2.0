@@ -1523,21 +1523,50 @@ function renderShop() {
 }
 
 function renderProfile() {
-  $("#profileContent").innerHTML =
-    "<b>🪙 " + playerState.coins + " Capicoins</b>" +
-    "<span>⭐ Nível " + playerState.level + "</span>" +
-    "<span>✨ " + playerState.xp + " XP</span>" +
-    "<span>📖 Capítulo " + playerState.chapter + "/5</span>" +
-    "<span>🎒 " + Math.max(0, playerState.inventory.length - 1) + " itens</span>";
+  const phases = playerState.completed_phases || [];
+  const completedLevels = storyLevels.filter(x => phases.includes(x.chapter + "-" + x.phase)).length;
+  const totalLevels = storyLevels.length;
+  const progress = Math.round(completedLevels / totalLevels * 100);
+  const completedChapters = chapterData.filter(ch =>
+    ch.levels.every((_, i) => phases.includes(ch.id + "-" + (i + 1)))
+  ).length;
+  const campaignDone = completedLevels === totalLevels;
+  const chapterLabel = campaignDone
+    ? "🏆 Campanha concluída · 5/5 capítulos"
+    : "📖 Capítulo " + Math.min(5, completedChapters + 1) + "/5";
+  const ownedSkins = Object.keys(catalog).filter(id =>
+    catalog[id].type === "skin" && (playerState.inventory || []).includes(id)
+  ).length;
 
+  $("#profileContent").innerHTML =
+    "<div class='profile-stat'><b>🪙 " + playerState.coins + "</b><small>Capicoins</small></div>" +
+    "<div class='profile-stat'><b>⭐ Nível " + playerState.level + "</b><small>" + playerState.xp + " XP</small></div>" +
+    "<div class='profile-stat'><b>" + chapterLabel + "</b><small>" + completedChapters + " capítulos completos</small></div>" +
+    "<div class='profile-stat'><b>🎒 " + ownedSkins + "</b><small>Capivarinhas na coleção</small></div>" +
+    "<div class='profile-campaign'><div><b>Progresso da campanha</b><strong>" + completedLevels + "/" + totalLevels + " etapas · " + progress + "%</strong></div><div class='profile-progress-track'><span style='width:" + progress + "%'></span></div></div>";
+
+  const hasAchievement = id => (playerState.achievements || []).includes(id);
+  const chapterDone = id => chapterData[id - 1].levels.every((_, i) => phases.includes(id + "-" + (i + 1)));
   const badges = [
-    ["first_win", "🏆 Primeira Vitória", "Vença uma partida"],
-    ["story_complete", "🌟 A Grande Jornada", "Conclua os cinco capítulos"]
+    ["🏆 Primeira Vitória", "Conclua sua primeira etapa ou vença uma partida.", hasAchievement("first_win") || completedLevels > 0],
+    ["🌳 Explorador da Floresta", "Conclua o Capítulo 1.", chapterDone(1)],
+    ["🛣️ Viajante Experiente", "Conclua o Capítulo 2.", chapterDone(2)],
+    ["🌊 Segredos Revelados", "Conclua o Capítulo 3.", chapterDone(3)],
+    ["⛰️ No Topo da Serra", "Conclua o Capítulo 4.", chapterDone(4)],
+    ["🏡 Novo Lar", "Conclua o Capítulo 5.", chapterDone(5)],
+    ["🌟 A Grande Jornada", "Conclua todas as 12 etapas da história.", campaignDone || hasAchievement("story_complete")],
+    ["✨ Lenda Dourada", "Desbloqueie a Capivarinha Dourada.", (playerState.inventory || []).includes("capy_golden")],
+    ["🎒 Colecionador", "Tenha 3 capivarinhas diferentes.", ownedSkins >= 3],
+    ["💎 Mestre da Coleção", "Tenha 6 capivarinhas diferentes.", ownedSkins >= 6],
+    ["🚀 Veterano", "Alcance o nível 5.", playerState.level >= 5],
+    ["🪙 Cofre Cheio", "Acumule 1.000 Capicoins.", playerState.coins >= 1000]
   ];
-  $("#achievementList").innerHTML = badges.map(([id, label, desc]) => {
-    const unlocked = playerState.achievements.includes(id) || playerState.achievements.includes("reward:first-win");
-    return "<article class='achievement-card " + (unlocked ? "unlocked" : "") + "'><b>" + label + "</b><small>" + desc + "</small><span>" + (unlocked ? "Desbloqueada" : "Bloqueada") + "</span></article>";
-  }).join("");
+  const unlockedCount = badges.filter(b => b[2]).length;
+  $("#achievementList").innerHTML =
+    "<div class='achievement-summary'>🏅 " + unlockedCount + " de " + badges.length + " conquistas desbloqueadas</div>" +
+    badges.map(([label, desc, unlocked]) =>
+      "<article class='achievement-card " + (unlocked ? "unlocked" : "") + "'><b>" + label + "</b><small>" + desc + "</small><span>" + (unlocked ? "✓ Desbloqueada" : "🔒 Bloqueada") + "</span></article>"
+    ).join("");
 }
 
 async function refreshHub() {
@@ -1597,7 +1626,7 @@ function renderStory() {
       const s = storySaves.find(x => x.slot === n);
       return "<article class='save-card " + (selectedSave?.slot === n ? "selected" : "") + "'><b>ESPAÇO " + n + "</b>" +
         (s
-          ? "<strong>" + safe(s.name) + "</strong><small>" + storyLevels.filter(x => s.completed_phases.includes(x.chapter + "-" + x.phase)).length + "/" + storyLevels.length + " etapas</small><button data-load='" + n + "' class='primary'>CONTINUAR</button><button data-delete='" + n + "' class='secondary'>EXCLUIR</button>"
+          ? "<strong>" + safe(s.name) + "</strong><small>" + storyLevels.filter(x => s.completed_phases.includes(x.chapter + "-" + x.phase)).length + "/" + storyLevels.length + " etapas" + (storyLevels.every(x => s.completed_phases.includes(x.chapter + "-" + x.phase)) ? " · Jornada concluída 🏆" : "") + "</small><button data-load='" + n + "' class='primary'>" + (storyLevels.every(x => s.completed_phases.includes(x.chapter + "-" + x.phase)) ? "VER JORNADA CONCLUÍDA" : "CONTINUAR") + "</button><button data-delete='" + n + "' class='secondary'>EXCLUIR</button>"
           : "<strong>Espaço vazio</strong><small>Comece uma aventura</small><button data-new='" + n + "' class='primary'>NOVO JOGO</button>") +
         "</article>";
     }).join("") + "</div>";
