@@ -1327,19 +1327,16 @@ const chapterData = [
     scene: "mountain",
     levels: [
       ["A trilha dos pinheiros", "Encontre a direção certa entre as árvores e comece a subida.", "🌲"],
-      ["A passagem estreita", "As pedras escondem a pista para atravessar a passagem. Escolha seus palpites com cuidado.", "🪨"],
-      ["O vento da montanha", "No alto da serra, o vento dificulta a busca. Supere este desafio para chegar ao vale.", "🌬️"]
+      ["A passagem estreita", "As pedras escondem a pista para atravessar a passagem. Escolha seus palpites com cuidado.", "🪨"]
     ]
   },
   {
     id: 5,
     title: "O Vale do Novo Lar",
-    desc: "A Capivarinha finalmente encontrou o vale. Restam três desafios para chegar à nova casa e reencontrar sua família.",
+    desc: "A Capivarinha finalmente encontrou o vale. Um último desafio a separa da nova casa e do reencontro com sua família.",
     emoji: "🏡",
     scene: "valley",
     levels: [
-      ["A ponte final", "A última ponte está fechada por um enigma. Descubra o número para atravessar.", "🌉"],
-      ["O desafio do guardião", "O guardião do vale preparou um desafio difícil. Use tudo o que aprendeu durante a jornada.", "🦉"],
       ["Um lar para a Capivarinha", "A etapa final! Supere o último desafio e conclua a jornada da Capivarinha.", "🏆"]
     ]
   }
@@ -1358,8 +1355,8 @@ const storyDifficulties = [
   "muito-facil", "muito-facil", "facil",
   "facil", "facil", "normal",
   "normal", "normal", "normal",
-  "dificil", "dificil", "dificil",
-  "muito-dificil", "muito-dificil", "muito-dificil"
+  "dificil", "dificil",
+  "muito-dificil"
 ];
 
 const fallbackItems = {
@@ -1604,7 +1601,7 @@ function renderStory() {
         const unlocked = ok || n === next;
         return "<button class='story-phase-item " + (ok ? "is-complete" : unlocked ? "is-current" : "is-locked") + "' " + (!unlocked ? "disabled" : "") + " data-chapter='" + ch.id + "' data-phase='" + (i + 1) + "'><span class='story-phase-number'>" + (ok ? "✓" : i + 1) + "</span><span class='story-phase-copy'><b>" + safe(v[0]) + "</b><small>" + safe(names[storyDifficulties[n]]) + "</small></span><span class='story-phase-action'>" + (ok ? "Concluída" : unlocked ? "Jogar etapa" : "Bloqueada") + "</span></button>";
       }).join("");
-      return "<article class='story-chapter-card story-scene-" + ch.scene + "'><header class='story-chapter-header'><span class='story-chapter-art'>" + ch.emoji + "</span><div><h2>" + safe(ch.title) + "</h2><small>" + count + "/3 etapas</small></div></header><p>" + safe(ch.desc) + "</p><div class='story-phase-list'>" + items + "</div></article>";
+      return "<article class='story-chapter-card story-scene-" + ch.scene + "'><header class='story-chapter-header'><span class='story-chapter-art'>" + ch.emoji + "</span><div><h2>" + safe(ch.title) + "</h2><small>" + count + "/" + ch.levels.length + " etapas</small></div></header><p>" + safe(ch.desc) + "</p><div class='story-phase-list'>" + items + "</div></article>";
     }).join("") + "</div>"
     : "";
 
@@ -1671,7 +1668,7 @@ function startStoryPhase(chapter, phase) {
   $("#modeLabel").textContent = "MODO HISTÓRIA · " + entry.title.toUpperCase();
   $("#storyIntro").classList.remove("hidden");
   $("#storyIntro").className = "story-intro scene-" + entry.scene;
-  $("#storyIntroChapter").textContent = "CAPÍTULO " + chapter + " · NÍVEL " + phase + " DE 3";
+  $("#storyIntroChapter").textContent = "CAPÍTULO " + chapter + " · NÍVEL " + phase + " DE " + chapterData[chapter - 1].levels.length;
   $("#storyIntroTitle").textContent = entry.title;
   $("#storyIntroText").textContent = entry.text;
   $("#message").textContent = "Ajude a Capivarinha a avançar nesta jornada!";
