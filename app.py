@@ -115,7 +115,7 @@ def room_view(room, viewer_sid=None):
             "is_me": sid == viewer_sid,
         })
     return {
-        "code": room["code"], "difficulty": room["difficulty"],
+        "code": room["code"], "difficulty": room["difficulty"], "scenario": room.get("scenario", "forest"),
         "players": players, "status": room["status"], "is_host": room.get("host_sid") == viewer_sid,
         "remaining": room["remaining"], "attempts": room["attempts"],
         "last_hint": room.get("last_hint", ""), "mode": room.get("mode", "dupla"),
@@ -136,6 +136,9 @@ def broadcast_room_update(room):
 def create_room(data):
     data = data or {}
     difficulty, mode = data.get("difficulty", "normal"), data.get("mode", "dupla")
+    scenario = data.get("scenario", "forest")
+    if scenario not in ("classic", "forest", "road", "river", "mountain", "valley"):
+        emit("room_error", {"message": "Pista inválida."}); return
     if mode not in ("dupla", "versus"):
         emit("room_error", {"message": "Modo de jogo inválido."}); return
     if difficulty not in DIFFICULTIES:
@@ -145,7 +148,7 @@ def create_room(data):
     name = str(data.get("name") or "Jogador 1").strip()[:20] or "Jogador 1"
     limit = DIFFICULTIES[difficulty]["chances"]
     rooms[code] = {
-        "code": code, "mode": mode, "difficulty": difficulty,
+        "code": code, "mode": mode, "difficulty": difficulty, "scenario": scenario,
         "players": {request.sid: name}, "host_sid": request.sid, "status": "waiting",
         "remaining": limit, "target": random.randint(1, 100), "attempts": 0,
         "used": set(), "last_hint": "", "winner": None, "recorded": False, "current_turn": request.sid,
