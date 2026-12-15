@@ -331,11 +331,16 @@ ITEMS = {
     "leaf_friend": {"name": "Companheiro Folhinha", "category": "Companheiros", "price": 350, "emoji": "🐦"}
 }
 STORY_CHAPTERS = [
-    {"id": 1, "title": "A Floresta Tranquila", "description": "Conheça a Capivarinha e aprenda a salvar o dia.", "phases": 3},
-    {"id": 2, "title": "A Estrada Perigosa", "description": "A estrada está movimentada. Mantenha a calma e pense rápido.", "phases": 3},
-    {"id": 3, "title": "O Rio Misterioso", "description": "Novos caminhos e desafios esperam perto do rio.", "phases": 3},
-    {"id": 4, "title": "A Montanha", "description": "Suba a montanha e enfrente desafios mais difíceis.", "phases": 3},
-    {"id": 5, "title": "O Novo Lar", "description": "A última etapa da jornada da Capivarinha.", "phases": 3}
+    {"id": 1, "title": "O Chamado da Floresta", "description": "Conheça a Capivarinha e encontre uma nova toca.", "phases": 3},
+    {"id": 2, "title": "A Estrada dos Viajantes", "description": "Atravesse a estrada e recupere o mapa.", "phases": 3},
+    {"id": 3, "title": "O Segredo do Rio Azul", "description": "Descubra como atravessar o rio.", "phases": 3},
+    {"id": 4, "title": "A Subida da Serra", "description": "Supere os desafios da trilha na montanha.", "phases": 2},
+    {"id": 5, "title": "O Vale do Novo Lar", "description": "Conclua a jornada e encontre um novo lar.", "phases": 1}
+]
+STORY_REQUIRED_PHASES = [
+    f"{chapter['id']}-{phase}"
+    for chapter in STORY_CHAPTERS
+    for phase in range(1, chapter["phases"] + 1)
 ]
 
 def valid_player_key(value):
@@ -349,6 +354,34 @@ def read_player_state(con, key):
         con.execute("INSERT INTO player_state(player_key) VALUES(?)", (key,))
         row = con.execute("SELECT * FROM player_state WHERE player_key=?", (key,)).fetchone()
     phases = json.loads(row["completed_phases"])
+    inventory = json.loads(row["inventory"])
+    achievements = json.loads(row["achievements"])
+    # A conclusão da campanha é validada pelos saves do Modo História.
+    # Isso mantém a recompensa consistente mesmo se a chamada do navegador falhar.
+    if key.startswith("user:"):
+        user_id = key.split(":", 1)[1]
+        save_rows = con.execute(
+            "SELECT completed_phases FROM story_saves WHERE user_id=?", (user_id,)
+        ).fetchall()
+        saved_phases = {
+            marker
+            for save_row in save_rows
+            for marker in json.loads(save_row["completed_phases"])
+        }
+        if all(marker in saved_phases for marker in STORY_REQUIRED_PHASES):
+            changed = False
+            if "story_complete" not in achievements:
+                achievements.append("story_complete")
+                changed = True
+            if "capy_golden" not in inventory:
+                inventory.append("capy_golden")
+                changed = True
+            if changed:
+                con.execute(
+                    "UPDATE player_state SET inventory=?,achievements=?,updated_at=CURRENT_TIMESTAMP WHERE player_key=?",
+                    (json.dumps(inventory), json.dumps(achievements), key)
+                )
+                row = con.execute("SELECT * FROM player_state WHERE player_key=?", (key,)).fetchone()
     # Recalcula o capítulo a partir das etapas realmente concluídas.
     # Isso corrige progresso antigo que ficou com o capítulo fora de sincronia.
     unlocked_chapter = 1
@@ -363,8 +396,8 @@ def read_player_state(con, key):
     return {
         "coins": row["coins"], "xp": row["xp"], "level": max(1, 1 + row["xp"] // 200),
         "chapter": unlocked_chapter, "completed_phases": phases,
-        "inventory": json.loads(row["inventory"]), "equipped": row["equipped"],
-        "achievements": json.loads(row["achievements"])
+        "inventory": inventory, "equipped": row["equipped"],
+        "achievements": achievements
     }
 
 @app.get("/api/story-saves")
@@ -385,8 +418,8 @@ def put_story_save():
     try: slot=int(d.get("slot"))
     except (TypeError,ValueError): return jsonify(error="Save inválido."),400
     phases=d.get("completed_phases",[])
-    valid={f"{c}-{p}" for c in range(1,6) for p in range(1,4)}
-    if slot not in (1,2,3) or not isinstance(phases,list) or len(phases)>15 or any(x not in valid for x in phases): return jsonify(error="Dados do save inválidos."),400
+    valid=set(STORY_REQUIRED_PHASES)
+    if slot not in (1,2,3) or not isinstance(phases,list) or len(phases)>len(valid) or any(x not in valid for x in phases): return jsonify(error="Dados do save inválidos."),400
     name=str(d.get("name") or "Minha aventura").strip()[:32] or "Minha aventura"
     with connection() as con:
         con.execute("""INSERT INTO story_saves(user_id,slot,name,completed_phases,updated_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP)
@@ -465,7 +498,7 @@ def update_player_state():
             equipped = item_id
         elif action == "complete_story":
             # A campanha atual possui 12 etapas distribuídas em cinco capítulos.
-            required = [f"{chapter}-{phase}" for chapter, count in ((1,3),(2,3),(3,3),(4,2),(5,1)) for phase in range(1,count+1)]
+            required = STORY_REQUIRED_PHASES
             rows = con.execute("SELECT completed_phases FROM story_saves WHERE user_id=?", (user["id"],)).fetchall()
             completed = {marker for row in rows for marker in json.loads(row["completed_phases"])}
             if not all(marker in completed for marker in required):
@@ -486,13 +519,10 @@ def update_player_state():
             if chapter_id > chapter:
                 return jsonify(error="Conclua os capítulos anteriores primeiro."), 403
             # Só libera a próxima etapa depois da anterior, em ordem cronológica.
-            previous = (chapter_id - 1) * STORY_CHAPTERS[0]["phases"] + phase_id - 1
-            if previous > 0:
-                previous_chapter = (previous - 1) // STORY_CHAPTERS[0]["phases"] + 1
-                previous_phase = (previous - 1) % STORY_CHAPTERS[0]["phases"] + 1
-                previous_marker = "{}-{}".format(previous_chapter, previous_phase)
-                if previous_marker not in phases:
-                    return jsonify(error="Conclua a etapa anterior para desbloquear esta."), 403
+            ordered_markers = STORY_REQUIRED_PHASES
+            marker_index = ordered_markers.index("{}-{}".format(chapter_id, phase_id))
+            if marker_index > 0 and ordered_markers[marker_index - 1] not in phases:
+                return jsonify(error="Conclua a etapa anterior para desbloquear esta."), 403
             marker = "{}-{}".format(chapter_id, phase_id)
             if marker not in phases:
                 phases.append(marker)
