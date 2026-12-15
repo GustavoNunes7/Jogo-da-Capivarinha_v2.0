@@ -1,4 +1,4 @@
-# Jogo da Capivarinha 2.0 🐹
+# Jogo da Capivarinha 2.0 🎮
 
 Um jogo de adivinhação que evoluiu de uma atividade feita no primeiro semestre do curso de Desenvolvimento de Sistemas do SENAI. A versão 2.0 transforma a ideia original em uma experiência web: a Capivarinha esconde um número e o jogador precisa descobri-lo antes que o carro chegue.
 
