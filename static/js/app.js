@@ -1016,10 +1016,14 @@ function showRematchPanel() {
     (isRoomHost ? '<label for="rematchMode">Próximo modo (criador)</label><select id="rematchMode"><option value="dupla">🤝 Dupla</option><option value="versus">⚔️ Versus</option></select>' : "") +
     '<p id="rematchStatus">Aguardando confirmação dos jogadores.</p><button class="primary full" id="confirmRematch">CONTINUAR JUNTOS</button>';
 
+  // O botão SAIR permanece no HTML da tela de resultado.
+  // Não o mova para dentro do painel: resetGameUI remove o painel na revanche,
+  // e isso também removeria o botão, impedindo a próxima tela de resultado.
   const exitButton = $("#toHome");
-  exitButton.textContent = "SAIR";
-  exitButton.classList.remove("hidden");
-  panel.appendChild(exitButton);
+  if (exitButton) {
+    exitButton.textContent = "SAIR";
+    exitButton.classList.remove("hidden");
+  }
 
   const select = $("#rematchMode");
   if (select) {
