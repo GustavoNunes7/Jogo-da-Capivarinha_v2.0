@@ -632,6 +632,7 @@ document.querySelectorAll(".level").forEach(b => {
 
 $("#startGame").onclick = async () => {
   await loadPlayerState();
+  await loadStorySaves();
   renderScenarioPicker();
   screen("scenarios");
 };
@@ -1384,7 +1385,13 @@ const soloScenarios = [
 
 function scenarioUnlocked(s) {
   if (s.unlock === 0) return true;
-  return chapterData[s.unlock - 1].levels.every((_, i) => playerState.completed_phases.includes(s.unlock + "-" + (i + 1)));
+  // Os capítulos são concluídos nos saves do Modo História.
+  // Basta um save da conta ter todas as etapas do capítulo concluídas.
+  return storySaves.some(save =>
+    chapterData[s.unlock - 1].levels.every((_, i) =>
+      (save.completed_phases || []).includes(s.unlock + "-" + (i + 1))
+    )
+  );
 }
 
 function renderScenarioPicker() {
