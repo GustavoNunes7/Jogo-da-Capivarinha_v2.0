@@ -1631,7 +1631,7 @@ footer {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
-  align-items: stretch;
+  align-items: start;
   margin-top: 20px;
 }
 
@@ -1711,8 +1711,8 @@ footer {
 .story-scene-valley .story-chapter-art { background: #edf5e8; }
 
 .story-chapter-card > p {
-  margin: 0 0 14px;
-  min-height: 58px;
+  margin: 0 0 12px;
+  min-height: 0;
   color: #687767;
   font-size: 12px;
   line-height: 1.6;
@@ -1722,7 +1722,7 @@ footer {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  margin-top: auto;
+  margin-top: 0;
 }
 
 .story-phase-item {
