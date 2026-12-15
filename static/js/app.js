@@ -837,6 +837,10 @@ function applyGuess(n) {
 
 async function finish(won) {
   if (game.done) return;
+  // O modo da partida é a fonte confiável para identificar uma revanche online.
+  // A variável onlineMode também é usada pela navegação e pode ser alterada ao sair de telas.
+  const isOnlineGame = onlineMode || game.mode === "dupla" || game.mode === "versus";
+  if (isOnlineGame) onlineMode = true;
   game.done = true;
   $("#guessInput").disabled = true;
   $("#guessButton").disabled = true;
@@ -889,7 +893,7 @@ async function finish(won) {
   nextButton.textContent = "AVANÇAR PARA A PRÓXIMA ETAPA →";
   $("#again").textContent = storyPhase ? "TENTAR ESTA ETAPA NOVAMENTE" : "JOGAR NOVAMENTE";
 
-  if (won && !onlineMode) {
+  if (won && !isOnlineGame) {
     if (storyPhase) {
       const done = { ...storyPhase };
       try {
@@ -958,7 +962,7 @@ async function finish(won) {
     }
   }
 
-  if (onlineMode) {
+  if (isOnlineGame) {
     $("#again").classList.add("hidden");
     $("#toHome").textContent = "SAIR";
     $("#toHome").classList.remove("hidden");
