@@ -921,7 +921,15 @@ async function finish(won) {
           nextButton.onclick = () => startStoryPhase(nx.chapter, nx.phase);
           $("#rewardNote").textContent = "Etapa concluída! +100 Capicoins e +50 XP. A próxima etapa foi desbloqueada!";
         } else {
-          $("#rewardNote").textContent = "Jornada concluída! A Capivarinha encontrou seu novo lar!";
+          try {
+            await stateAction({ action: "complete_story" });
+            renderShop();
+            renderProfile();
+            notify("🏆 Capivarinha Dourada desbloqueada!");
+          } catch (unlockError) {
+            $("#rewardNote").textContent = "Jornada concluída, mas não foi possível liberar a Capivarinha Dourada: " + unlockError.message;
+          }
+          $("#rewardNote").textContent = "Jornada concluída! A Capivarinha encontrou seu novo lar! A Capivarinha Dourada foi desbloqueada!";
           nextButton.textContent = "VER JORNADA CONCLUÍDA";
           nextButton.classList.remove("hidden");
           nextButton.onclick = () => {
@@ -1479,7 +1487,7 @@ function capyPreview(item) {
 }
 
 function renderShop() {
-  const skins = Object.entries(catalog).filter(([id, item]) => item.type === "skin" && !item.unlock && id !== "capy_golden");
+  const skins = Object.entries(catalog).filter(([id, item]) => item.type === "skin" && (!item.unlock || playerState.inventory.includes(id)));
   const current = catalog[playerState.equipped] || catalog.capy_classic;
   $("#shopBalance").innerHTML = "<b>🪙 " + playerState.coins + " Capicoins</b><span>⭐ Nível " + playerState.level + " · " + playerState.xp + " XP</span>";
 
